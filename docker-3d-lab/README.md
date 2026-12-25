@@ -25,7 +25,7 @@ docker-3d-lab/
     ├── vite.config.js        # host 0.0.0.0, port 5173
     ├── index.html            # 基礎測試頁（test.glb）
     ├── kangding.html         # 康定級 V1（9 部件對照組）
-    ├── kangding_v2.html      # 康定級 V3.1（25 節點／雙構型／台灣海峽 God's Eye／全套動畫）
+    ├── kangding_v2.html      # 康定級 V3.2（25 節點／21 項裝備可拆解／雙構型／台灣海峽 God's Eye／全套動畫）
     ├── src/
     │   ├── main.js
     │   ├── kangding.js
@@ -45,7 +45,7 @@ docker-3d-lab/
 
 ## 網頁入口（Mac 本機瀏覽器開啟）
 
-- `http://localhost:5173/kangding_v2.html` — 康定級 V3.1（25 節點／雙構型／戶外 PMREM／Meshopt 1.17 MB／BVH／剖面切片／3D 標註／台灣海峽 God's Eye／雙雷達螺旋槳動畫／直升機起飛／自動巡禮）
+- `http://localhost:5173/kangding_v2.html` — 康定級 V3.2（25 節點／21 項裝備可拆解／雙構型／戶外 PMREM／Meshopt 1.35 MB／BVH／剖面切片／3D 標註／台灣海峽 God's Eye／雙雷達螺旋槳動畫／直升機起飛／自動巡禮）
 - `http://localhost:5173/kangding.html` — 康定級 V1（9 部件對照組）
 - `http://localhost:5173/` — 基礎測試場景（`test.glb`）
 
@@ -68,12 +68,14 @@ docker compose exec lab npm run verify
 docker compose exec lab npm run make:kangding
 docker compose exec lab npm run verify:kangding
 
-# 康定級 V3.1（產出原始 6.35 MB → Meshopt 壓縮 1.17 MB，驗證產出 15 張截圖與 37 項互動）
+# 康定級 V3.2（產出原始 6.88 MB → Meshopt 壓縮 1.35 MB，驗證產出 15 張截圖、21 張拆解圖與 40 項互動）
 docker compose exec lab npm run make:kangding:v2
+docker compose exec lab mkdir -p /workspace/before
+docker compose exec lab cp /workspace/public/kangding_v2.glb /workspace/before/kangding_v2.raw.glb
 docker compose exec lab npm run optimize:kangding:v2
 docker compose exec lab npm run verify:kangding:v2
 
-# 一鍵全量回歸驗證（test.glb + V1 + V3.1）
+# 一鍵全量回歸驗證（test.glb + V1 + V3.2）
 docker compose exec lab npm run verify:all
 ```
 

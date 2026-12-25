@@ -1,4 +1,4 @@
-# 康定級飛彈巡防艦 V3.1｜完整操作與技術說明文件
+# 康定級飛彈巡防艦 V3.2｜完整操作與技術說明文件
 
 > **聲明**：本模型為外觀與內部配置示意，非精確 CAD 圖資；台灣海峽海岸線、海峽中線、澎湖群島點位、航跡與戰術 HUD 座標均為示意用途。海軍裝備與系統名稱以 [`GLOSSARY.md`](./GLOSSARY.md) 為準。
 
@@ -6,7 +6,7 @@
 
 確認 Docker 容器正在執行後，在瀏覽器開啟：
 
-- **V3.1 全動態展示與巡禮（最新主入口）**：`http://localhost:5173/kangding_v2.html`
+- **V3.2 全裝備拆解展示（最新主入口）**：`http://localhost:5173/kangding_v2.html`
 - **V1 基礎 9 部件對照組**：`http://localhost:5173/kangding.html`
 - **環境測試場景（`test.glb`）**：`http://localhost:5173/`
 
@@ -47,11 +47,33 @@ docker compose up -d
 ### C. 右側說明卡與二次拆解
 
 - 點擊艦上任一裝備（或 3D 標籤）即可開啟說明卡，並可按 **「單獨展開／收回」**。
-- 4 大主角支援 **「拆解內部／收合內部」** 二次細部拆解：
-  1. **76 公厘快砲**（砲盾／砲管／砲座）
-  2. **Mk 15 方陣快砲**（雷達罩／追蹤器／六管機砲／基座）
-  3. **雄風二型攻船飛彈**（左右舷防爆蓋／飛彈彈體／發射箱）
-  4. **S-70C(M) 反潛直升機**（主旋翼／尾旋翼／起落架／機身）
+- **21 項裝備**支援 **「拆解內部／收合內部」**：先按「單獨展開」，再按「拆解內部」，鏡頭會拉近，零件旁以引線標出中文名稱。左右成對的裝備兩舷同時拆開，鏡頭取左舷特寫，拉遠後右舷也會標名。
+- 船殼、主甲板、艦橋與機庫屬船體結構，不提供拆解，請用剖面功能檢視。
+- 除外形外，零件的內部構造依通用機械構造繪製，僅為**示意**，不代表實際裝備的工程細節。
+
+| 裝備 | 件數 | 子零件 |
+| --- | --- | --- |
+| 76 公厘快砲 | 7 | 砲盾、砲管、搖架與砲閂、耳軸支架、座圈、旋轉彈鼓、揚彈供彈機構 |
+| Mk 15 方陣快砲 | 6 | 雷達罩、搜索天線、追蹤天線、六管機砲、彈鼓、砲座 |
+| 雄風二型攻船飛彈 | 4（每舷） | 防爆蓋、飛彈彈體、發射箱、鞍座支腿 |
+| 海欉樹防空飛彈（原裝構型） | 5 | 座圈、操作艙、發射臂、左／右飛彈組 |
+| 華陽垂直發射系統（戰系性能提升） | 4 | 艙口蓋、甲板框架、發射模組箱、排氣導流槽 |
+| 40 公厘快砲 | 5（每舷） | 護盾、砲管、砲身、供彈匣、砲座 |
+| Mk 32 三聯裝魚雷發射管 | 4（每舷） | 上方／外側／內側發射管、旋回座 |
+| DAGAIE Mk 2 干擾火箭發射系統 | 3（每舷） | 發射箱組、耳軸支架、旋轉座 |
+| S-70C(M) 反潛直升機 | 5 | 主旋翼、尾旋翼、起落架、機身、左側艙門 |
+| CODAD 柴油主機群 | 11 | 1 號機細拆 7 件（曲軸箱、左／右汽缸列、排氣總管、增壓器、中間冷卻器、聯軸節），2–4 號主機整件，齒輪箱與傳動軸 |
+| 推進軸、螺旋槳與舵 | 6 | 左／右推進軸、螺旋槳、舵 |
+| 匿蹤煙囪 | 3 | 外殼、紅外線抑制排氣口、排氣管 |
+| 艦底附屬結構 | 4 | 龍骨與艉鰭、舭龍骨、減搖鰭、軸支架 |
+| TSM-2633 艦艏球型聲納 | 4 | 透聲罩前段、內部陣列、罩體後段與安裝環、整流支座 |
+| 艦艉拖曳陣列聲納 | 5 | 捲盤與纜、支架底座、液壓馬達、排纜機構、艉門導流口 |
+| 前桅桿與長程雷達 | 4 | 木星二型天線、頂桅與 ESM 天線、航海雷達、桅桿 |
+| 後桅桿（原裝構型） | 3 | 海神天線、桅側天線、桅桿 |
+| 後桅桿（戰系性能提升） | 3 | Artisan 陣列、桅側天線、桅桿 |
+| 射控雷達與光電追蹤儀 | 6 | 左／右 Castor 天線、Castor 基座、光電追蹤儀 |
+| 電子戰系統與衛星通訊罩 | 4（每舷） | 衛通球罩、罩座、SLQ-6 干擾機箱、偵測天線筒 |
+| 剛性充氣救生艇（RHIB） | 5（每舷） | 艇身、充氣浮筒、駕駛台與座椅、舷外機、吊架 |
 
 > **安全邊界**：一旦進入 **全體分解、單獨展開、二次拆解或剖面切片**，系統會自動退出海峽航行／暫停裝備動畫並歸位至正位，確保點擊與解剖零穿模。
 
@@ -61,28 +83,30 @@ docker compose up -d
 
 ```mermaid
 flowchart TD
-    A["build_kangding_v2.py<br/>Blender 4.3.2 headless"] --> B["kangding_v2.raw.glb<br/>6.35 MB / 114,108 tris"]
+    A["build_kangding_v2.py<br/>Blender 4.3.2 headless"] --> B["kangding_v2.raw.glb<br/>6.88 MB / 122,356 tris"]
     B --> C["glTF-Transform + Meshopt<br/>npm run optimize:kangding:v2"]
-    C --> D["public/kangding_v2.glb<br/>1.17 MB（縮小 81.6%）"]
+    C --> D["public/kangding_v2.glb<br/>1.35 MB（縮小 80.4%）"]
     D --> E["src/kangding_v2.js<br/>Three.js 0.172.0 + MeshoptDecoder"]
     E --> F["three-mesh-bvh<br/>射線加速 ~0.17 ms"]
     E --> G["表層仿真管線<br/>戶外 PMREM + normalMap + aRestPos 水線濕潤"]
     E --> H["互動層<br/>雙構型 / 剖面 / CSS2D 標註 / God's Eye / 全套動畫"]
-    H --> I["verify_kangding_v2.mjs<br/>Playwright + SwiftShader（37 項互動 + 15 張截圖）"]
+    H --> I["verify_kangding_v2.mjs<br/>Playwright + SwiftShader（40 項互動 + 15 張截圖 + 21 張拆解圖）"]
 ```
 
 ---
 
-## 4. 版本演進與實測數據（V3.1）
+## 4. 版本演進與實測數據（V3.2）
 
 | 指標 | 實測數值 |
 | --- | --- |
 | 頂級節點數 | **25 / 25**（29 個展開單元） |
+| 可拆解裝備 | **21 / 21**（126 個子零件節點，成對裝備兩舷合計） |
 | 旋轉樞紐子節點 | **5 個新增**（`ForeMast_DRBV26D_Dish`、`AftMast_TritonG_Dish`、`AftMast_Artisan_Dish`、`Prop_Port`、`Prop_Stbd`） |
-| 模型體積 | 原始 `6.35 MB` → Meshopt **`1.17 MB`**（`114,108` 三角面） |
-| 載入／BVH 建置 | `glbLoadMs: 33 ms`、`bvhBuildMs: 35.9 ms`（217 / 226 mesh） |
-| 單次射線點擊 | `singlePickMs: 0.17 ms` |
-| 真實互動驗證 | **`INTERACTIONS(37/37)` PASS** |
+| 模型體積 | 原始 `6.88 MB` → Meshopt **`1.35 MB`**（`122,356` 三角面） |
+| 載入／BVH 建置 | `glbLoadMs: 41 ms`、`bvhBuildMs: 41.6 ms`（310 / 358 mesh） |
+| 單次射線點擊 | `singlePickMs: 0.14 ms` |
+| 真實互動驗證 | **`INTERACTIONS(40/40)` PASS** |
+| 逐項拆解驗證 | **`TEARDOWN(21/21)`**：桌面與直屏各跑一輪，每件都離開原位、標籤不重疊、收合後歸位 |
 | 分解重疊數 | **`EXPLODED_OVERLAPS: 0`**（原裝與 MLU 雙構型皆 0） |
 | 錯誤數 | `CONSOLE_ERRORS: 0`、`NETWORK_ERRORS: 0` |
 | 版面檢核 | `STERN_WAKE_UNDER_CONTROLS: 0`，手機直屏 `390×844`／橫屏 `844×390` 零溢出 |
@@ -100,25 +124,27 @@ docker compose down
 
 # 重匯康定級模型並以 Meshopt 壓縮
 docker compose exec lab npm run make:kangding:v2
+docker compose exec lab mkdir -p /workspace/before
 docker compose exec lab cp /workspace/public/kangding_v2.glb /workspace/before/kangding_v2.raw.glb
 docker compose exec lab npm run optimize:kangding:v2
 
-# 執行 V3.1 完整驗證（產出 15 張截圖）
+# 執行 V3.2 完整驗證（產出 15 張截圖與 21 張拆解圖，約 3 分鐘）
 docker compose exec lab npm run verify:kangding:v2
 
-# 一鍵全量回歸（test.glb + V1 + V3.1）
+# 一鍵全量回歸（test.glb + V1 + V3.2）
 docker compose exec lab npm run verify:all
 ```
 
 ---
 
-## 6. 截圖成果索引（15 張）
+## 6. 截圖成果索引（15 張＋21 張拆解圖）
 
 | 類別 | 截圖 |
 | --- | --- |
 | 總覽與構型 | [`assembled`](./docker-3d-lab/workspace/kangding_v2_assembled.png)、[`mlu`](./docker-3d-lab/workspace/kangding_v2_mlu.png)、[`exploded`](./docker-3d-lab/workspace/kangding_v2_exploded.png) |
 | 細部與仿真 | [`detail`](./docker-3d-lab/workspace/kangding_v2_detail.png)、[`waterline`](./docker-3d-lab/workspace/kangding_v2_waterline.png)、[`stern`](./docker-3d-lab/workspace/kangding_v2_stern.png) |
 | 聚焦與二次拆解 | [`focus`](./docker-3d-lab/workspace/kangding_v2_focus.png)、[`subexplode`](./docker-3d-lab/workspace/kangding_v2_subexplode.png)、[`engines`](./docker-3d-lab/workspace/kangding_v2_engines.png) |
+| 21 項裝備拆解 | [`teardown/`](./docker-3d-lab/workspace/teardown/)（每項裝備一張） |
 | 剖面與標註 | [`cutaway`](./docker-3d-lab/workspace/kangding_v2_cutaway.png)、[`labels`](./docker-3d-lab/workspace/kangding_v2_labels.png) |
 | 海峽與全動態 | [`strait`](./docker-3d-lab/workspace/kangding_v2_strait.png)、[`godseye`](./docker-3d-lab/workspace/kangding_v2_godseye.png)、[`heli_flight`](./docker-3d-lab/workspace/kangding_v2_heli_flight.png) |
 | 行動端版面 | [`landscape`](./docker-3d-lab/workspace/kangding_v2_landscape.png) |

@@ -19,6 +19,7 @@ const CATEGORIES = {
 
 // 座標：+Z 艦艏、+Y 向上、+X 左舷。offset 為分解 100% 時的位移。
 // pair：左右成對部件，offset 為左舷位移，右舷自動鏡射 X。
+// subParts：{ 節點名: [中文名稱, 拆解位移] }；pair 部件的鍵只寫後綴，左右舷各自展開並鏡射 X。
 const SYSTEMS = {
   Hull: {
     name: '匿蹤船殼', cat: 'structure', offset: [0, -1.55, 0],
@@ -27,23 +28,63 @@ const SYSTEMS = {
   SonarAndUnderhull: {
     name: '艦底附屬結構', cat: 'underwater_aviation', offset: [0, -2.35, 0],
     text: '減搖鰭與舭龍骨抑制橫搖，艉部 V 形支架撐住兩根推進軸。',
+    subParts: {
+      SonarAndUnderhull_Keel: ['龍骨與艉鰭', [0, -0.5, 0]],
+      SonarAndUnderhull_BilgeKeels: ['舭龍骨', [0, 0.35, 0]],
+      SonarAndUnderhull_Fins: ['減搖鰭', [0, 0.1, 0.9]],
+      SonarAndUnderhull_ShaftStruts: ['軸支架', [0, 0.1, -0.6]],
+    },
   },
   BowSonarDome: {
     name: 'TSM-2633 艦艏球型聲納', cat: 'underwater_aviation', offset: [0, -2.55, 1.35],
     text: '艦艏球型罩內裝 TSM-2633 Spherion-10B 主／被動聲納，用來搜索水下潛艦與魚雷目標。',
+    subParts: {
+      BowSonarDome_FrontDome: ['透聲罩前段', [0, 0, 0.8]],
+      BowSonarDome_Array: ['內部陣列', [0, 0, 0.24]],
+      BowSonarDome_RearBody: ['罩體後段與安裝環', [0, -0.04, -0.12]],
+      BowSonarDome_Strut: ['整流支座', [0, 0.24, -0.12]],
+    },
   },
   DieselEnginesCODAD: {
     name: 'CODAD 柴油主機群', cat: 'structure', offset: [2.35, -1.25, -0.35], focusOffset: [0, -1.25, -0.35],
     text: '康定級無燃氣渦輪，採 4 具 SEMT Pielstick 12 PA6 280 STC 柴油主機，透過減速齒輪箱帶動雙軸雙舵。',
+    subParts: {
+      DieselEnginesCODAD_Engine1Crankcase: ['1 號機曲軸箱', [0.1, -0.05, 0.3]],
+      DieselEnginesCODAD_Engine1BankPort: ['左汽缸列', [0.45, 0.2, 0.3]],
+      DieselEnginesCODAD_Engine1BankStbd: ['右汽缸列', [-0.2, 0.2, 0.3]],
+      DieselEnginesCODAD_Engine1Exhaust: ['排氣總管', [0.1, 0.45, 0.3]],
+      DieselEnginesCODAD_Engine1Turbo: ['增壓器', [0.1, 0.22, 0.75]],
+      DieselEnginesCODAD_Engine1Intercooler: ['中間冷卻器', [0.1, -0.06, 0.7]],
+      DieselEnginesCODAD_Engine1Coupling: ['聯軸節', [0.1, -0.05, 0.12]],
+      DieselEnginesCODAD_Engine2: ['2 號主機', [-0.75, 0, 0.1]],
+      DieselEnginesCODAD_Engine3: ['3 號主機', [0.1, 0, -0.35]],
+      DieselEnginesCODAD_Engine4: ['4 號主機', [-0.75, 0, -0.35]],
+      DieselEnginesCODAD_GearboxAndShaft: ['齒輪箱與傳動軸', [0, -0.4, -0.1]],
+    },
   },
   TowedArraySonar: {
     name: '艦艉拖曳陣列聲納', cat: 'underwater_aviation', offset: [0, -1.05, -2.15],
     text: '收放於艦艉艉板艙門內的捲盤與纜索式聲納，可將水下偵蒐距離拉長至艦外。',
     mlu: '戰鬥系統性能提升案（MLU）後，升級換裝 Thales CAPTAS-1 主／被動拖曳陣列聲納。',
+    subParts: {
+      TowedArraySonar_Drum: ['捲盤與纜', [0, 0.42, 0.05]],
+      TowedArraySonar_Base: ['支架底座', [0, -0.1, 0.05]],
+      TowedArraySonar_Motor: ['液壓馬達', [0.32, 0.06, 0.05]],
+      TowedArraySonar_Winder: ['排纜機構', [0, 0.12, -0.3]],
+      TowedArraySonar_SternDoor: ['艉門導流口', [0, 0, -0.6]],
+    },
   },
   PropulsionAndRudders: {
     name: '推進軸、螺旋槳與舵', cat: 'underwater_aviation', offset: [0, -2.1, -2.35],
     text: '雙軸各帶一具五葉螺旋槳，把主機動力轉成推力。後方兩片平衡舵利用槳後水流轉向。',
+    subParts: {
+      PropulsionAndRudders_ShaftPort: ['左推進軸', [0.12, 0.05, 0.2]],
+      Prop_Port: ['左螺旋槳', [0.12, 0, -0.15]],
+      PropulsionAndRudders_RudderPort: ['左舵', [0.12, 0, -0.5]],
+      PropulsionAndRudders_ShaftStbd: ['右推進軸', [-0.12, 0.05, 0.2]],
+      Prop_Stbd: ['右螺旋槳', [-0.12, 0, -0.15]],
+      PropulsionAndRudders_RudderStbd: ['右舵', [-0.12, 0, -0.5]],
+    },
   },
   MainDeck: {
     name: '主甲板', cat: 'structure', offset: [0, -0.45, 0], focusOffset: [0, 1.15, 0],
@@ -57,86 +98,163 @@ const SYSTEMS = {
     name: '前桅桿與長程雷達', cat: 'sensors', offset: [0, 1.75, 0],
     text: '前桅頂端的大型鏤空網面天線是 DRBV-26D 木星二型長程對空搜索雷達，桅桿中段為航海雷達。',
     mlu: '戰鬥系統性能提升案（MLU）後，DRBV-26D 仍保留並裝回前桅。',
+    subParts: {
+      ForeMast_DRBV26D_Dish: ['木星二型天線', [0, 0.5, 0.35]],
+      ForeMastAndRadars_TopMast: ['頂桅與 ESM 天線', [0, 0.35, -0.6]],
+      ForeMastAndRadars_NavRadar: ['航海雷達', [0, 0, 0.5]],
+      ForeMastAndRadars_Mast: ['桅桿', [0, -0.12, 0]],
+    },
   },
   FireControlAndEO: {
     name: '射控雷達與光電追蹤儀', cat: 'sensors', offset: [0, 2.55, 0.75],
     text: '兩座 Thales Castor-2C 射控雷達搭配光電追蹤／指揮儀（原裝 Najir Mk 2），提供艦砲精準目標指引。',
     mlu: '戰系性能提升後，光電系統升級為 Safran PASEO NS 光電追蹤系統。',
+    subParts: {
+      FireControlAndEO_CastorDishPort: ['左 Castor 天線', [0.12, 0.26, 0.12]],
+      FireControlAndEO_CastorBasePort: ['左 Castor 基座', [0.12, -0.05, 0.05]],
+      FireControlAndEO_EoTrackerPort: ['左光電追蹤儀', [0.32, 0.1, 0]],
+      FireControlAndEO_CastorDishStbd: ['右 Castor 天線', [-0.12, 0.26, 0.12]],
+      FireControlAndEO_CastorBaseStbd: ['右 Castor 基座', [-0.12, -0.05, 0.05]],
+      FireControlAndEO_EoTrackerStbd: ['右光電追蹤儀', [-0.32, 0.1, 0]],
+    },
   },
   EWSysAndSatcom: {
     name: '電子戰系統與衛星通訊罩', cat: 'sensors', pair: true, offset: [1.55, 2.35, -0.45],
     text: '兩側白色球型罩內裝衛星通訊天線（Satcom），搭配 CS/SLQ-6 電子戰系統天線執行電偵與干擾。',
+    subParts: {
+      Radome: ['衛通球罩', [0, 0.24, 0]],
+      Pedestal: ['罩座', [0, -0.06, 0]],
+      Jammer: ['SLQ-6 干擾機箱', [0.14, -0.06, 0.1]],
+      EsmAntenna: ['偵測天線筒', [0.05, 0.2, 0.1]],
+    },
   },
   AftMastAndSearchRadar: {
     name: '後桅桿與中程搜索雷達', cat: 'sensors', variant: 'legacy', offset: [0, 1.95, 0.15],
     text: '後桅頂端原裝 Triton-G 海神中程搜索雷達，負責中程對空與平面搜索，與前桅的長程雷達分工。',
     mlu: '戰系性能提升後，此處改換 BAE Systems Type 997 Artisan 3D 雷達。',
+    subParts: {
+      AftMast_TritonG_Dish: ['海神天線', [0, 0.38, 0]],
+      AftMastAndSearchRadar_SideAntennas: ['桅側天線', [0, 0.05, -0.5]],
+      AftMastAndSearchRadar_Mast: ['桅桿', [0, -0.1, 0]],
+    },
   },
   AftMastArtisan: {
     name: '後桅桿與 Artisan 3D 雷達', cat: 'sensors', variant: 'mlu', offset: [0, 1.95, 0.15],
     text: '戰系性能提升後換裝 BAE Systems Type 997 Artisan 3D 多波束相位陣列雷達，強化抗干擾與多目標同時追蹤能力。',
     mlu: '前桅 DRBV-26D 木星二型長程對空搜索雷達仍保留裝回前桅。',
+    subParts: {
+      AftMast_Artisan_Dish: ['Artisan 陣列', [0, 0.38, 0]],
+      AftMastArtisan_SideAntennas: ['桅側天線', [0, 0.05, -0.5]],
+      AftMastArtisan_Mast: ['桅桿', [0, -0.1, 0]],
+    },
   },
   Funnel: {
     name: '匿蹤煙囪', cat: 'structure', offset: [0, 1.55, -0.55],
     text: '排出主機廢氣，外罩同樣採傾斜切面。側排氣口與散熱百葉協助降低排氣溫度，減少紅外線特徵。',
+    subParts: {
+      Funnel_Shell: ['外殼', [0, -0.1, 0]],
+      Funnel_Suppressor: ['紅外線抑制排氣口', [0, 0.3, 0]],
+      Funnel_Uptakes: ['排氣管', [0, 0.85, 0]],
+    },
   },
   MainGun76mm: {
     name: '76 公厘快砲', cat: 'weapons', offset: [0, 0.65, 0.95],
-    text: 'OTO Melara 76 mm / Mk 75 快砲位於艦艏 A 砲位，可對付水面、岸上與空中目標。支援「拆解內部」檢視砲盾、砲管與砲座。',
+    text: 'OTO Melara 76 mm / Mk 75 快砲位於艦艏 A 砲位，可對付水面、岸上與空中目標。按「拆解內部」可看砲盾、砲管、搖架、旋轉彈鼓與揚彈機構，內部構造為示意。',
     subParts: {
-      MainGun76mm_Shield: [0, 0.58, 0],
-      MainGun76mm_Barrel: [0, 0.04, 0.55],
-      MainGun76mm_Mount: [0, 0, 0],
+      MainGun76mm_Shield: ['砲盾', [0, 0.62, 0]],
+      MainGun76mm_Barrel: ['砲管', [0, 0.1, 0.5]],
+      MainGun76mm_Cradle: ['搖架與砲閂', [0, 0.28, 0.12]],
+      MainGun76mm_Trunnion: ['耳軸支架', [0.4, 0.08, 0.1]],
+      MainGun76mm_Ring: ['座圈', [0, -0.16, 0]],
+      MainGun76mm_Magazine: ['旋轉彈鼓', [0, 0.02, -0.42]],
+      MainGun76mm_Hoist: ['揚彈供彈機構', [0, 0.26, -0.42]],
     },
   },
   AirDefenseLauncher: {
     name: '海欉樹防空飛彈', cat: 'weapons', variant: 'legacy', offset: [0, 1.8, 0.95],
     text: 'B 砲位的四聯裝旋轉發射座（MIM-43 Chaparral），負責近程防空。四枚飛彈外掛在左右發射臂上。',
     mlu: '戰系性能提升後，此位置改裝華陽垂直發射系統（VLS），搭配海劍二防空飛彈。',
+    subParts: {
+      AirDefenseLauncher_Ring: ['座圈', [0, -0.12, 0]],
+      AirDefenseLauncher_Cabin: ['操作艙', [0, 0.06, 0]],
+      AirDefenseLauncher_Arms: ['發射臂', [0, 0.42, 0]],
+      AirDefenseLauncher_MissilesPort: ['左飛彈組', [0.32, 0.3, 0.05]],
+      AirDefenseLauncher_MissilesStbd: ['右飛彈組', [-0.32, 0.3, 0.05]],
+    },
   },
   HuaYangVLS: {
     name: '華陽垂直發射系統（VLS）', cat: 'weapons', variant: 'mlu', offset: [0, 1.8, 0.95],
     text: '中科院研製 8 聯裝垂直發射系統，採「一坑四彈」配置，可裝載 32 枚國產海劍二防空飛彈，具備全方位快速攔截能力。',
     mlu: '取代原 B 砲位的舊型海欉樹防空飛彈，為康定級戰系性能提升最關鍵的火力升級。',
+    subParts: {
+      HuaYangVLS_Hatches: ['艙口蓋', [0, 0.6, 0]],
+      HuaYangVLS_Frame: ['甲板框架', [0, 0.34, 0]],
+      HuaYangVLS_Cells: ['發射模組箱', [0, 0.06, 0]],
+      HuaYangVLS_Plenum: ['排氣導流槽', [0, -0.22, 0]],
+    },
   },
   AntiShipMissiles: {
     name: '雄風二型攻船飛彈（反艦飛彈）', cat: 'weapons', pair: true, offset: [0.8, 2.3, 0],
-    text: '艦舯兩組四聯裝發射箱交錯配置，分別朝左右舷發射。支援「拆解內部」滑出防爆蓋與飛彈彈體。',
+    text: '艦舯兩組四聯裝發射箱交錯配置，分別朝左右舷發射。',
     subParts: {
-      AntiShipMissiles_Port_Cover: [0.35, 0.25, 0],
-      AntiShipMissiles_Port_Missile: [0.78, 0.08, 0],
-      AntiShipMissiles_Port_Box: [0, 0, 0],
-      AntiShipMissiles_Stbd_Cover: [-0.35, 0.25, 0],
-      AntiShipMissiles_Stbd_Missile: [-0.78, 0.08, 0],
-      AntiShipMissiles_Stbd_Box: [0, 0, 0],
+      Cover: ['防爆蓋', [0.3, 0.42, 0]],
+      Missile: ['飛彈彈體', [0.8, 0.14, 0]],
+      Box: ['發射箱', [-0.1, 0.06, 0]],
+      Saddle: ['鞍座支腿', [0, -0.48, 0]],
     },
   },
   Bofors40mmGuns: {
     name: '40 公厘快砲', cat: 'weapons', pair: true, offset: [0.8, 2.5, 0],
     text: 'Bofors 40 mm L/70 快砲位於直升機庫兩側平台、飛行甲板前緣兩側，左右各一座，對付近距離小艇與低空目標。斜面護盾保護砲座與操作人員。',
+    subParts: {
+      Shield: ['護盾', [0, 0.6, 0]],
+      Barrel: ['砲管', [0.36, 0.14, -0.19]],
+      Body: ['砲身', [0, 0.1, 0]],
+      Magazine: ['供彈匣', [0, 0.26, 0]],
+      Mount: ['砲座', [0, -0.1, 0]],
+    },
   },
   CIWSPhalanx: {
     name: 'Mk 15 方陣快砲', cat: 'weapons', offset: [0, 1.45, -0.95],
-    text: '裝在直升機庫頂的近迫武器系統（Phalanx CIWS），以六管 20 公厘機砲攔截來襲飛彈。支援「拆解內部」掀開雷達罩。',
+    text: '裝在直升機庫頂的近迫武器系統（Phalanx CIWS），以六管 20 公厘機砲攔截來襲飛彈。',
     subParts: {
-      CIWSPhalanx_Radome: [0, 0.56, 0],
-      CIWSPhalanx_Tracker: [0, 0.16, 0.2],
-      CIWSPhalanx_Gun: [0, 0, -0.45],
-      CIWSPhalanx_Base: [0, 0, 0],
+      CIWSPhalanx_Radome: ['雷達罩', [0, 0.72, 0]],
+      CIWSPhalanx_SearchAntenna: ['搜索天線', [0, 0.42, 0]],
+      CIWSPhalanx_Tracker: ['追蹤天線', [0, 0.2, 0]],
+      CIWSPhalanx_Gun: ['六管機砲', [0, 0, -0.45]],
+      CIWSPhalanx_Drum: ['彈鼓', [0.36, 0.02, -0.08]],
+      CIWSPhalanx_Base: ['砲座', [0, -0.12, 0]],
     },
   },
   TorpedoTubes: {
     name: 'Mk 32 三聯裝魚雷發射管', cat: 'weapons', pair: true, offset: [0.8, -0.2, 0],
     text: '屬攻潛魚雷系統，平時藏在兩舷魚雷艙門內，維持船殼匿蹤外形。使用時開啟艙門，向舷外發射反潛魚雷。',
+    subParts: {
+      TubeTop: ['上方發射管', [0, 0.42, 0]],
+      TubeOuter: ['外側發射管', [0.16, 0.24, 0]],
+      TubeInner: ['內側發射管', [-0.16, 0.2, 0]],
+      Mount: ['旋回座', [0, -0.06, 0]],
+    },
   },
   DecoyLaunchers: {
     name: 'DAGAIE Mk 2 干擾火箭發射系統', cat: 'weapons', pair: true, offset: [1.65, 1.45, 0],
     text: '位於艦橋後方兩側，斜置的矩形套筒箱成排裝在旋轉座上。遭飛彈鎖定時射出干擾絲與熱焰彈，誘開來襲飛彈。',
+    subParts: {
+      Boxes: ['發射箱組', [0.08, 0.24, 0]],
+      Trunnion: ['耳軸支架', [0, 0.06, 0]],
+      Turntable: ['旋轉座', [0, -0.1, 0]],
+    },
   },
   RHIBBoats: {
     name: '剛性充氣救生艇（RHIB）', cat: 'structure', pair: true, offset: [0.8, -0.2, 0],
     text: '收在兩舷內藏式艙室內，由簡易吊架收放，用於救生、登檢與人員運送。深灰浮筒提供浮力與靠舷緩衝。',
+    subParts: {
+      Hull: ['艇身', [0, -0.05, 0]],
+      Tubes: ['充氣浮筒', [0, 0.1, 0]],
+      Console: ['駕駛台與座椅', [0, 0.26, 0]],
+      Outboard: ['舷外機', [0, 0.05, -0.2]],
+      Davit: ['吊架', [-0.22, 0.16, 0]],
+    },
   },
   HangarAndHelideck: {
     name: '直升機庫與飛行甲板', cat: 'underwater_aviation', offset: [0, 0.65, -1.1],
@@ -144,12 +262,13 @@ const SYSTEMS = {
   },
   HelicopterS70C: {
     name: 'S-70C(M) 反潛直升機', cat: 'underwater_aviation', offset: [0, 1.8, -1.1],
-    text: '把反潛搜索範圍延伸到艦外，可掛載魚雷攻擊潛艦。支援「拆解內部」分離主／尾旋翼與起落架。',
+    text: '把反潛搜索範圍延伸到艦外，可掛載魚雷攻擊潛艦。',
     subParts: {
-      HelicopterS70C_MainRotor: [0, 0.45, 0],
-      HelicopterS70C_TailRotor: [0.18, 0.06, -0.3],
-      HelicopterS70C_Skids: [0, -0.26, 0],
-      HelicopterS70C_Fuselage: [0, 0, 0],
+      HelicopterS70C_MainRotor: ['主旋翼', [0, 0.4, 0]],
+      HelicopterS70C_TailRotor: ['尾旋翼', [-0.2, 0.08, -0.3]],
+      HelicopterS70C_Skids: ['起落架', [0, -0.28, 0]],
+      HelicopterS70C_Fuselage: ['機身', [0, 0.06, 0]],
+      HelicopterS70C_Door: ['左側艙門', [0.38, 0.02, 0]],
     },
   },
 };
@@ -185,6 +304,10 @@ const FIT_MARGIN = 1.05;
 const FOCUS_MARGIN = 1.3;
 const FOCUS_MIN_DIST = 5;
 const FOCUS_OPACITY = 0.35; // 其餘部件淡化後的不透明度
+// 拆解內部的特寫：其餘部件再淡一些，兩側各留一欄給零件名稱
+const SUB_OPACITY = 0.1;
+const SUB_MARGIN = 1.12;
+const SUB_LABEL_COLUMN = 96;
 const FOCUS_DIRS = {
   SonarAndUnderhull: [0.95, -0.1, 0.66],
   BowSonarDome: [0.85, -0.05, 0.9],
@@ -195,6 +318,15 @@ const FOCUS_DIRS = {
   TorpedoTubes: [0.2, 1, -0.3],
   RHIBBoats: [0.2, 1, -0.3],
 };
+// 拆解內部時的相機方向；未列者沿用上面的特寫方向
+const SUB_DIRS = {
+  Bofors40mmGuns: [0.55, 0.4, 0.85], // 與砲管方向近乎垂直
+  FireControlAndEO: [0.08, 0.45, 1],
+  PropulsionAndRudders: [0.8, 0.5, -0.8],
+  SonarAndUnderhull: [0.95, 0.4, 0.5],
+  RHIBBoats: [1, 0.55, -0.45],
+};
+const SUB_PAIR_DIR = [0.85, 0.5, 0.45]; // 成對部件只取左舷特寫，z 依艦艏／艉換號
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TWEEN_MS = REDUCED ? 0 : 1000;
 const SEA_LEVEL = -0.075; // 略低於水線，露出一道紅色防污漆
@@ -246,6 +378,14 @@ document.body.prepend(renderer.domElement);
 const labelRenderer = new CSS2DRenderer();
 labelRenderer.domElement.id = 'labels-layer';
 document.body.appendChild(labelRenderer.domElement);
+
+// 拆解內部的零件名稱層：兩側成欄排列，引線連回零件（不擋拖曳與點擊）
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const subLabelLayer = document.createElement('div');
+subLabelLayer.id = 'sub-labels';
+const subLabelLines = document.createElementNS(SVG_NS, 'svg');
+subLabelLayer.append(subLabelLines);
+document.body.append(subLabelLayer);
 
 const CUTAWAY_TARGETS = new Set([
   'Hull', 'MainDeck', 'BridgeAndSuperstructure', 'HangarAndHelideck', 'Funnel',
@@ -1264,6 +1404,7 @@ function fitPreset(name) {
 
 /** 單獨展開的特寫：以展開完成的位置取景，並納入原位中心，讓引導線完整入鏡。 */
 function fitFocus(code) {
+  if (subExploded) return fitSubParts(code);
   const parts = movers.filter((m) => m.code === code);
   const points = parts.flatMap((m) => [...boxCorners(m.box, activeOffset(m), 1), m.box.getCenter(new THREE.Vector3())]);
   const fore = parts[0].box.getCenter(new THREE.Vector3()).z >= 0 ? 1 : -1;
@@ -1274,9 +1415,24 @@ function fitFocus(code) {
   return goal;
 }
 
-function fitPoints(points, direction, margin) {
+/** 拆解內部的特寫：框住拆開後的所有子零件；左右成對者結構相同，只框左舷。 */
+function fitSubParts(code) {
+  const parts = subMovers.filter((sm) => sm.code === code && !sm.mirrored);
+  const points = parts.flatMap((sm) => boxCorners(sm.box, activeOffset(sm.owner).clone().add(sm.offset), 1));
+  const fore = parts[0].owner.box.getCenter(new THREE.Vector3()).z >= 0 ? 1 : -1;
+  const pairDir = [SUB_PAIR_DIR[0], SUB_PAIR_DIR[1], SUB_PAIR_DIR[2] * fore];
+  const dir = SUB_DIRS[code] ?? (SYSTEMS[code].pair ? pairDir : FOCUS_DIRS[code] ?? [0.95, 0.4, 0.66 * fore]);
+  return fitPoints(points, dir, SUB_MARGIN, SUB_LABEL_COLUMN);
+}
+
+/** inset：左右各保留的像素欄寬（零件名稱用）；此時也避開上方工具列。 */
+function fitPoints(points, direction, margin, inset = 0) {
   if (!points.length) return null;
   const rect = usableRect();
+  if (inset) {
+    const top = Math.max(0, $('tools').getBoundingClientRect().bottom + 6 - rect.y0);
+    Object.assign(rect, { x0: rect.x0 + inset, x1: rect.x1 - inset, y0: rect.y0 + top, y1: rect.y1 - top });
+  }
   const dir = new THREE.Vector3(...direction).normalize();
   const right = new THREE.Vector3().crossVectors(camera.up, dir).normalize();
   const up = new THREE.Vector3().crossVectors(dir, right);
@@ -1418,8 +1574,19 @@ function focusOn(code) {
 function setSubExplode(on) {
   if (!focusedSystem || !SYSTEMS[focusedSystem]?.subParts) return;
   subExploded = Boolean(on);
-  subTween = { start: performance.now(), from: subAmount, to: subExploded ? 1 : 0 };
+  const start = performance.now();
+  subTween = { start, from: subAmount, to: subExploded ? 1 : 0 };
   ui.subBtn.textContent = subExploded ? '收合內部' : '拆解內部';
+  if (subExploded && (mobile.matches || short.matches)) { // 小螢幕讓出說明卡的空間
+    setCardOpen(false);
+    layout();
+  }
+  // 特寫改框拆開後（或收合後）的範圍
+  focusView = true;
+  followPreset = true;
+  markPressed(ui.presets, 'preset', null);
+  cameraTween = { from: currentPose(), start };
+  updateLabelsVisibility();
 }
 
 function stepFocus(k) {
@@ -1628,6 +1795,7 @@ function frame(now) {
     subAmount = THREE.MathUtils.lerp(subTween.from, subTween.to, k);
     if (k >= 1) subTween = null;
     placeParts();
+    refreshLook();
   }
   if (cameraTween) {
     const k = TWEEN_MS ? THREE.MathUtils.clamp((now - cameraTween.start) / TWEEN_MS, 0, 1) : 1;
@@ -1662,6 +1830,89 @@ function renderNow() {
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
+  layoutSubLabels();
+}
+
+/** 子零件目前在畫面上的左右範圍與引線端點（px）。 */
+function subScreenBox(sm) {
+  const shift = activeOffset(sm.owner).clone().multiplyScalar(amountOf(sm.owner)).addScaledVector(sm.offset, subAmount);
+  const toPx = (p) => {
+    p.project(camera);
+    return [((p.x + 1) / 2) * window.innerWidth, ((1 - p.y) / 2) * window.innerHeight];
+  };
+  const px = boxCorners(sm.box, shift, 1).map(toPx);
+  const [x, y] = toPx(sm.anchor.clone().add(shift));
+  const xs = px.map((p) => p[0]);
+  const ys = px.map((p) => p[1]);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), x, y };
+}
+
+/** 引線端點：零件表面上最靠近包圍盒中心的點，成對或中空的零件才不會指到空處。 */
+function surfaceAnchor(node, center) {
+  let best = null;
+  node.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    const hit = mesh.geometry.boundsTree.closestPointToPoint(mesh.worldToLocal(center.clone()));
+    const point = mesh.localToWorld(hit.point.clone());
+    if (!best || point.distanceTo(center) < best.distanceTo(center)) best = point;
+  });
+  return best;
+}
+
+/** 零件名稱排成左右兩欄：依零件高度排序並保持間距，任何視角都不互相遮住，也不壓到面板。 */
+function layoutSubLabels() {
+  const active = Boolean(focusedSystem) && subAmount > 0.6;
+  subLabelLayer.hidden = !active;
+  if (!active) return;
+  const rect = usableRect();
+  rect.y0 = Math.max(rect.y0, $('tools').getBoundingClientRect().bottom + 6);
+  const items = [];
+  const shots = subMovers.map((sm) => {
+    const box = sm.code === focusedSystem ? subScreenBox(sm) : null;
+    return { sm, box, seen: box && box.x > rect.x0 && box.x < rect.x1 && box.y > rect.y0 && box.y < rect.y1 };
+  });
+  // 右舷零件與左舷同名：整組都在畫面內才標，避免特寫左舷時冒出零星的重複名稱
+  const wholeStbd = shots.every(({ sm, box, seen }) => !box || !sm.mirrored || seen);
+  for (const { sm, box, seen } of shots) {
+    const show = seen && (!sm.mirrored || wholeStbd);
+    sm.tag.hidden = !show;
+    sm.line.style.display = show ? '' : 'none';
+    if (show) items.push({ sm, box, w: sm.tag.offsetWidth, h: sm.tag.offsetHeight });
+  }
+  if (!items.length) return;
+  const edge = { left: Math.min(...items.map((i) => i.box.x0)), right: Math.max(...items.map((i) => i.box.x1)) };
+  items.sort((a, b) => a.box.x - b.box.x);
+  const half = Math.ceil(items.length / 2);
+  const columns = { left: items.slice(0, half), right: items.slice(half) };
+  // 欄位靠零件側對齊；零件貼近或超出畫面邊緣時夾在可用範圍內，且左右兩欄不得交疊
+  const width = (group) => Math.max(0, ...group.map((i) => i.w));
+  const inner = { left: THREE.MathUtils.clamp(edge.left - 14, rect.x0 + width(columns.left), rect.x1 - width(columns.right) - 8) };
+  inner.right = THREE.MathUtils.clamp(edge.right + 14, inner.left + 8, rect.x1 - width(columns.right));
+  for (const [side, group] of Object.entries(columns)) {
+    if (!group.length) continue;
+    const gap = group[0].h + 4;
+    const room = Math.max(1, Math.floor((rect.y1 - rect.y0) / gap));
+    for (const { sm } of group.splice(room)) { // 拉遠看時放不下的就不顯示
+      sm.tag.hidden = true;
+      sm.line.style.display = 'none';
+    }
+    group.sort((a, b) => a.box.y - b.box.y);
+    let y = rect.y0;
+    for (const it of group) {
+      it.top = Math.max(y, it.box.y - it.h / 2);
+      y = it.top + gap;
+    }
+    let limit = rect.y1;
+    for (const it of [...group].reverse()) {
+      it.top = Math.min(it.top, limit - it.h);
+      limit = it.top - 4;
+    }
+    for (const { sm, box, w: own, top, h } of group) {
+      const left = side === 'left' ? inner.left - own : inner.right;
+      sm.tag.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
+      for (const [k, v] of Object.entries({ x1: inner[side], y1: top + h / 2, x2: box.x, y2: box.y })) sm.line.setAttribute(k, v.toFixed(1));
+    }
+  }
 }
 
 // ---------------------------------------------------------------- 篩選、選取與說明卡
@@ -1670,7 +1921,7 @@ function refreshLook() {
   for (const [code, { materials }] of systems) {
     const inGroup = category === 'all' || SYSTEMS[code].cat === category;
     const dim = dimOf(code);
-    const opacity = Math.min(!inGroup && code !== selected ? 0.2 : 1, THREE.MathUtils.lerp(1, FOCUS_OPACITY, dim));
+    const opacity = Math.min(!inGroup && code !== selected ? 0.2 : 1, THREE.MathUtils.lerp(1, THREE.MathUtils.lerp(FOCUS_OPACITY, SUB_OPACITY, subAmount), dim));
     const ghost = opacity < 1;
     for (const m of materials) {
       if (m.transparent !== ghost) {
@@ -1699,7 +1950,7 @@ function updateLabelsVisibility() {
     const inVar = isVisibleInVariant(entry.code);
     const inCat = category === 'all' || SYSTEMS[entry.code].cat === category;
     const isFocused = !focusedSystem || entry.code === focusedSystem;
-    const show = labelsOn && inVar && inCat && isFocused;
+    const show = labelsOn && inVar && inCat && isFocused && !subExploded; // 拆解時改看零件名稱
     entry.obj.visible = show;
     entry.obj.element.classList.toggle('active', entry.code === selected);
   }
@@ -1907,6 +2158,28 @@ const perfStats = {
   totalMeshCount: 0,
 };
 
+function makeSubLabel(label) {
+  const tag = document.createElement('span');
+  tag.className = 'sub-label';
+  tag.textContent = label;
+  tag.hidden = true;
+  subLabelLayer.append(tag);
+  const line = document.createElementNS(SVG_NS, 'line');
+  line.style.display = 'none';
+  subLabelLines.append(line);
+  return { tag, line };
+}
+
+/** 攤平 subParts：成對部件的後綴展開成左右舷兩組節點，右舷位移鏡射 X。 */
+function subPartsOf(code) {
+  const { pair, subParts } = SYSTEMS[code];
+  return Object.entries(subParts).flatMap(([key, [label, [x, y, z]]]) => (pair
+    ? [['Port', 1], ['Stbd', -1]].map(([side, sgn]) => ({
+      name: `${code}_${side}_${key}`, label, offset: [x * sgn, y, z], owner: `${code}_${side}`,
+    }))
+    : [{ name: key, label, offset: [x, y, z], owner: code }]));
+}
+
 function setupModel(root) {
   shipRoot = root;
   scene.add(root);
@@ -1973,18 +2246,25 @@ function setupModel(root) {
       });
     }
     if (def.subParts) {
-      for (const [subName, subOff] of Object.entries(def.subParts)) {
+      for (const { name: subName, label, offset: subOff, owner } of subPartsOf(code)) {
         const subNode = node.getObjectByName(subName);
         if (!subNode) {
           console.error(`GLB 缺少子節點：${subName}`);
           continue;
         }
+        const subBox = new THREE.Box3().setFromObject(subNode);
         subMovers.push({
           code,
           name: subName,
+          label,
           node: subNode,
           home: subNode.position.clone(),
           offset: new THREE.Vector3(...subOff),
+          box: subBox,
+          anchor: surfaceAnchor(subNode, subBox.getCenter(new THREE.Vector3())),
+          owner: movers.find((m) => m.node.name === owner),
+          mirrored: owner.endsWith('_Stbd'),
+          ...makeSubLabel(label),
         });
       }
     }
@@ -2075,11 +2355,18 @@ window.__setSubExplode = (on) => {
   subAmount = subExploded ? 1 : 0;
   subTween = null;
   placeParts();
+  settleFocus();
+  refreshLook();
   renderNow();
 };
 window.__kangdingV2SubPositions = () => Object.fromEntries(
   subMovers.map((sm) => [sm.name, sm.node.position.clone().sub(sm.home).toArray().map((v) => Number(v.toFixed(3)))]),
 );
+/** 拆解內部的零件名稱：目前顯示中的標籤文字與畫面矩形。 */
+window.__kangdingV2SubLabels = () => subMovers.filter((sm) => !subLabelLayer.hidden && !sm.tag.hidden).map((sm) => {
+  const r = sm.tag.getBoundingClientRect();
+  return { code: sm.code, name: sm.name, text: sm.label, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+});
 window.__kangdingV2Perf = () => {
   const t0 = performance.now();
   const runs = 20;
@@ -2182,6 +2469,9 @@ window.__kangdingV2Anim = () => ({
   foreDishRotY: Number((animNodes.foreDish?.rotation.y ?? 0).toFixed(3)),
   artisanDishRotY: Number((animNodes.aftArtisanDish?.rotation.y ?? 0).toFixed(3)),
   propPortRotZ: Number((animNodes.propPort?.rotation.z ?? 0).toFixed(3)),
+  // 7 個旋轉樞紐目前的轉角
+  spin: Object.fromEntries([['foreDish', 'y'], ['aftTritonDish', 'y'], ['aftArtisanDish', 'y'], ['propPort', 'z'],
+    ['propStbd', 'z'], ['mainRotor', 'y'], ['tailRotor', 'x']].map(([k, axis]) => [k, animNodes[k]?.rotation[axis] ?? 0])),
   heliLiftY: Number(((animNodes.heliRoot?.position.y ?? 0) - (animHomes.get(animNodes.heliRoot)?.pos.y ?? 0)).toFixed(3)),
 });
 window.__setStraitMode = (on, t = 2.4) => {

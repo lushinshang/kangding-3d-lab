@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>康定級飛彈巡防艦 V3.1｜全動態展示與巡禮</title>
+    <title>康定級飛彈巡防艦 V3.2｜全裝備拆解展示</title>
     <style>
       :root {
         --ink: #eaf0f3;
@@ -58,6 +58,17 @@
       .label-tag:hover, .label-tag.active {
         border-color: var(--signal); background: rgba(29, 18, 6, 0.9); color: var(--signal);
       }
+
+      #sub-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+      #sub-labels[hidden] { display: none; }
+      #sub-labels svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #sub-labels line { stroke: var(--signal); stroke-width: 1; opacity: 0.75; }
+      .sub-label {
+        position: absolute; top: 0; left: 0; padding: 3px 7px; border-radius: 5px;
+        border: 1px solid rgba(255, 179, 92, 0.55); background: rgba(10, 22, 32, 0.88); color: var(--ink);
+        font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+      }
+      .sub-label[hidden] { display: none; }
 
       #tactical-hud {
         top: 146px; left: 24px; padding: 10px 14px; font-size: 12px; line-height: 1.55;
@@ -133,6 +144,7 @@
         #tools { top: 72px; left: 10px; max-width: calc(100vw - 20px); overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding: 4px 6px; }
         #tools::-webkit-scrollbar { display: none; }
         #cutaway-slider { width: 72px; }
+        .sub-label { padding: 2px 5px; font-size: 11px; }
         #tactical-hud { top: 114px; left: 10px; padding: 6px 10px; font-size: 11px; }
         #controls {
           left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none;
@@ -191,7 +203,7 @@
   </head>
   <body>
     <header id="title" class="surface">
-      <h1>康定級飛彈巡防艦 V3.1｜全動態展示與巡禮</h1>
+      <h1>康定級飛彈巡防艦 V3.2｜全裝備拆解展示</h1>
       <p id="hint">外觀示意。拖曳旋轉、滾輪縮放，點部件看說明</p>
     </header>
 

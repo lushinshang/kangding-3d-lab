@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const PORT = 5173;
 const URL = `http://127.0.0.1:${PORT}/kangding_v2.html`;
@@ -30,6 +31,18 @@ const EXPECTED = [
 ];
 const FOCUS = { code: 'CIWSPhalanx', name: 'Mk 15 方陣快砲', offset: [0, 1.45, -0.95] };
 const MIN_VISIBILITY = 0.8;
+// 可二次拆解的裝備與規格件數；成對裝備以單側計
+const GLB_PATH = '/workspace/public/kangding_v2.glb';
+const TEARDOWN_DIR = '/workspace/teardown';
+const TEARDOWN = {
+  MainGun76mm: 7, CIWSPhalanx: 6, AntiShipMissiles: 4, HelicopterS70C: 5, DieselEnginesCODAD: 11,
+  PropulsionAndRudders: 6, SonarAndUnderhull: 4, BowSonarDome: 4, TowedArraySonar: 5, ForeMastAndRadars: 4,
+  AftMastAndSearchRadar: 3, AftMastArtisan: 3, FireControlAndEO: 6, EWSysAndSatcom: 4, Funnel: 3,
+  AirDefenseLauncher: 5, HuaYangVLS: 4, Bofors40mmGuns: 5, TorpedoTubes: 4, DecoyLaunchers: 3, RHIBBoats: 5,
+};
+const PAIRED = ['AntiShipMissiles', 'EWSysAndSatcom', 'Bofors40mmGuns', 'TorpedoTubes', 'DecoyLaunchers', 'RHIBBoats'];
+const MLU_ONLY = ['HuaYangVLS', 'AftMastArtisan'];
+const MIN_SUB_MOVE = 0.05;
 
 async function isServerUp() {
   try {
@@ -139,6 +152,89 @@ function measureOverflow() {
   return { page: root.scrollWidth > w || root.scrollHeight > h, out };
 }
 
+/** 直接讀 GLB：每個可拆裝備底下的子零件 mesh 節點（成對裝備含左右兩側）。 */
+function readSubNodes() {
+  const buf = readFileSync(GLB_PATH);
+  const { nodes } = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'));
+  const leaves = (n) => (n.children ? n.children.flatMap((i) => leaves(nodes[i])) : [n.name]);
+  return Object.fromEntries(Object.keys(TEARDOWN).map((code) => [code, leaves(nodes.find((n) => n.name === code))]));
+}
+
+/** 零件名稱標籤的問題：互相重疊、壓到面板、超出畫面。 */
+function labelProblems() {
+  const tags = window.__kangdingV2SubLabels();
+  const hit = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const panels = [...document.querySelectorAll('.surface')].filter((el) => el.offsetParent !== null || el.getClientRects().length)
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { text: `#${el.id}`, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+    });
+  const out = [];
+  tags.forEach((a, i) => {
+    for (const b of [...tags.slice(i + 1), ...panels]) if (hit(a, b)) out.push(`${a.text}×${b.text}`);
+    if (a.x0 < 0 || a.y0 < 0 || a.x1 > window.innerWidth || a.y1 > window.innerHeight) out.push(`${a.text} 超出畫面`);
+  });
+  return out;
+}
+
+/** 逐一拆解 21 項裝備：聚焦後真實點擊「拆解內部」「收合內部」，檢查位移、標籤與歸位。 */
+async function runTeardown(page, subNodes, { shots }) {
+  const problems = [];
+  const counts = {};
+  for (const [code, want] of Object.entries(TEARDOWN)) {
+    const bad = (msg) => problems.push(`${code}：${msg}`);
+    await page.evaluate(([c, v]) => {
+      if (window.__kangdingV2State().variant !== v) window.__setVariant(v);
+      window.__setFocusExplode(c); // 直接換到下一項，省去全艦材質重新編譯
+    }, [code, MLU_ONLY.includes(code) ? 'mlu' : 'legacy']);
+    const paired = PAIRED.includes(code);
+    const all = subNodes[code];
+    const labelled = paired ? all.filter((n) => n.includes('_Port_')) : all;
+    const moves = () => page.evaluate((names) => {
+      const pos = window.__kangdingV2SubPositions();
+      return names.map((n) => (pos[n] ? Math.hypot(...pos[n]) : null));
+    }, all);
+    const idle = () => page.waitForFunction(() => !window.__kangdingV2State().animating, undefined, { timeout: 20000 });
+    if (labelled.length !== want) bad(`GLB 子零件 ${labelled.length} 件，規格 ${want} 件`);
+
+    await page.click('#sub-explode-btn');
+    await idle();
+    const open = await moves();
+    all.forEach((n, i) => { if (!(open[i] >= MIN_SUB_MOVE)) bad(`${n} 沒有離開原位（${open[i]}）`); });
+    const shown = await page.evaluate(() => window.__kangdingV2SubLabels());
+    const names = shown.map((l) => l.name);
+    const missing = labelled.filter((n) => !names.includes(n));
+    if (missing.length) bad(`缺少名稱標籤 ${missing.join('、')}`);
+    if (shown.some((l) => !/[\u4e00-\u9fff]/.test(l.text))) bad('有標籤不是中文名稱');
+    for (const p of await page.evaluate(labelProblems)) bad(`標籤 ${p}`);
+    if (shots) await page.screenshot({ path: `${TEARDOWN_DIR}/${code}.jpg`, type: 'jpeg', quality: 82 });
+    if (shots && paired) { // 拉遠到兩舷都入鏡，右舷零件也要標名
+      const { width, height } = page.viewportSize();
+      await page.mouse.move(width * 0.35, height * 0.5);
+      await page.mouse.wheel(0, 3360);
+      const full = await page.waitForFunction((n) => window.__kangdingV2SubLabels().length === n, all.length, { timeout: 5000 })
+        .then(() => true, () => false);
+      if (!full) bad('拉遠後右舷零件沒有完整標名');
+      for (const p of await page.evaluate(labelProblems)) bad(`拉遠後標籤 ${p}`);
+    }
+
+    // 拆解中改用預設視角，零件可能貼近畫面邊緣，標籤仍不得互相遮住
+    for (const preset of ['iso', 'side', 'top', 'bow']) {
+      await page.evaluate((name) => window.__setCameraPreset(name), preset);
+      for (const p of await page.evaluate(labelProblems)) bad(`視角 ${preset} 標籤 ${p}`);
+    }
+
+    await page.click('#sub-explode-btn');
+    await idle();
+    const closed = await moves();
+    if (!closed.every((d) => d !== null && d < 1e-3)) bad('收合後沒有歸位');
+    if ((await page.evaluate(() => window.__kangdingV2SubLabels())).length) bad('收合後標籤仍在');
+    counts[code] = labelled.length;
+  }
+  await page.evaluate(() => { window.__setFocusExplode(null); window.__setVariant('legacy'); });
+  return { problems, counts };
+}
+
 /** 兩次包圍盒之間，各單元中心的位移。 */
 function displacement(before, after) {
   return new Map(after.map((b, i) => [b.node, [0, 1, 2].map(
@@ -173,14 +269,17 @@ try {
     ],
   });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
-  });
-  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-  page.on('requestfailed', (req) => netErrors.push(`requestfailed: ${req.url()} ${req.failure()?.errorText ?? ''}`));
-  page.on('response', (res) => {
-    if (res.status() >= 400) netErrors.push(`HTTP ${res.status()}: ${res.url()}`);
-  });
+  const watch = (p) => {
+    p.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+    });
+    p.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+    p.on('requestfailed', (req) => netErrors.push(`requestfailed: ${req.url()} ${req.failure()?.errorText ?? ''}`));
+    p.on('response', (res) => {
+      if (res.status() >= 400) netErrors.push(`HTTP ${res.status()}: ${res.url()}`);
+    });
+  };
+  watch(page);
 
   await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => window.__kangdingV2Ready === true, undefined, { timeout: 60000 });
@@ -458,6 +557,41 @@ try {
     };
   }
 
+  // ---- 21 項裝備逐一拆解：桌面（存圖）與手機直屏；減少動態模式讓補間立即完成，按鈕仍為真實點擊
+  mkdirSync(TEARDOWN_DIR, { recursive: true });
+  const subNodes = readSubNodes();
+  const viewports = { desktop: { width: 1280, height: 720 }, portrait: { width: 390, height: 844 } };
+  const teardown = Object.fromEntries(await Promise.all(Object.entries(viewports).map(async ([mode, viewport]) => {
+    const p = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    watch(p);
+    await p.goto(URL, { waitUntil: 'load', timeout: 60000 });
+    await p.waitForFunction(() => window.__kangdingV2Ready === true, undefined, { timeout: 60000 });
+    const result = await runTeardown(p, subNodes, { shots: mode === 'desktop' });
+    await p.close();
+    return [mode, result];
+  })));
+  const passed = ({ problems, counts }) => !problems.length && Object.keys(counts).length === Object.keys(TEARDOWN).length;
+  check('21 項裝備逐一拆解與收合', passed(teardown.desktop));
+  check('手機直屏逐一拆解標籤不重疊', passed(teardown.portrait));
+  for (const [mode, { problems }] of Object.entries(teardown)) failures.push(...problems.map((m) => `拆解（${mode}）${m}`));
+
+  // 拆解過後動畫樞紐仍能轉動，關閉後歸正
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => {
+    window.__setExplode(0);
+    for (const c of ['ForeMastAndRadars', 'AftMastAndSearchRadar', 'PropulsionAndRudders', 'HelicopterS70C']) {
+      window.__setFocusExplode(c);
+      window.__setSubExplode(true);
+    }
+    window.__setFocusExplode(null);
+    window.__setEquipAnim(true, 1.2);
+  });
+  const spin = (await page.evaluate(() => window.__kangdingV2Anim())).spin;
+  await page.evaluate(() => window.__setEquipAnim(false));
+  const rest = (await page.evaluate(() => window.__kangdingV2Anim())).spin;
+  check('拆解後 7 個樞紐仍可轉動並歸正', Object.keys(spin).length === 7
+    && Object.values(spin).every((r) => Math.abs(r) > 0.5) && Object.values(rest).every((r) => Math.abs(r) < 1e-6));
+
   const nodes = await page.evaluate(() => window.__kangdingV2Nodes);
   const surfaceInfo = await page.evaluate(() => window.__kangdingV2SurfaceInfo());
   const perfInfo = await page.evaluate(() => window.__kangdingV2Perf());
@@ -535,6 +669,8 @@ try {
   console.log('PIXEL_STATS_FOCUS:', JSON.stringify(focus.stats));
   console.log('LAYOUT_FOCUS:', JSON.stringify(focusLayout));
   console.log(`INTERACTIONS(${Object.values(checks).filter(Boolean).length}/${Object.keys(checks).length}):`, JSON.stringify(checks));
+  console.log(`TEARDOWN(${Object.keys(teardown.desktop.counts).length}/${Object.keys(TEARDOWN).length}):`, JSON.stringify(teardown.desktop.counts));
+  console.log('TEARDOWN_PROBLEMS:', JSON.stringify({ desktop: teardown.desktop.problems.length, portrait: teardown.portrait.problems.length }));
   console.log('FOCUS_DISPLACEMENT:', JSON.stringify({
     [FOCUS.code]: focusMove.get(FOCUS.code).map((v) => Number(v.toFixed(3))),
     MainGun76mm: focusMove.get('MainGun76mm'),
@@ -546,7 +682,7 @@ try {
   console.log('MEAN_LUMA_DIFF:', diff.toFixed(2));
   console.log('EXPLODED_UNITS:', boxes.length);
   console.log('EXPLODED_OVERLAPS:', overlaps.length);
-  console.log('SCREENSHOTS_SAVED:', Object.values(SHOTS).join(', '));
+  console.log('SCREENSHOTS_SAVED:', Object.values(SHOTS).join(', '), `${TEARDOWN_DIR}/*.jpg`);
 } finally {
   if (browser) await browser.close();
   if (viteProc) viteProc.kill();
