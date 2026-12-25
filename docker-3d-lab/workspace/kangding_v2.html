@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>康定級飛彈巡防艦 V3.1｜全動態展示與巡禮</title>
+    <style>
+      :root {
+        --ink: #eaf0f3;
+        --ink-soft: #a9bac5;
+        --panel: rgba(13, 27, 38, 0.86);
+        --panel-line: rgba(190, 212, 225, 0.18);
+        --raised: rgba(190, 212, 225, 0.12);
+        --signal: #ffb35c;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #8fa9b9;
+        color: var(--ink);
+        font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      }
+      canvas { display: block; touch-action: none; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+      #title { top: 20px; left: 24px; padding: 11px 16px 12px; pointer-events: none; }
+      #title h1 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+      #title p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+
+      #tools {
+        top: 96px; left: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        padding: 6px 8px; font-size: 12px;
+      }
+      #tools button {
+        height: 28px; padding: 0 9px; border: 0; border-radius: 6px; background: none;
+        font-size: 12px; color: var(--ink-soft); white-space: nowrap;
+      }
+      #tools button:hover { background: var(--raised); color: var(--ink); }
+      #tools button[aria-pressed="true"] { background: rgba(255, 179, 92, 0.22); color: var(--signal); font-weight: 600; }
+      #cutaway-row { display: flex; align-items: center; gap: 6px; padding-left: 4px; color: var(--ink-soft); }
+      #cutaway-row[hidden] { display: none; }
+      #cutaway-slider { width: 92px; accent-color: var(--signal); }
+      #cutaway-value { width: 38px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+      #labels-layer {
+        position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2;
+      }
+      .label-tag {
+        pointer-events: auto; padding: 3px 7px; border-radius: 5px;
+        border: 1px solid rgba(190, 212, 225, 0.35);
+        background: rgba(10, 22, 32, 0.82); color: #eaf0f3;
+        font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+        transform: translateY(-2px); cursor: pointer;
+      }
+      .label-tag:hover, .label-tag.active {
+        border-color: var(--signal); background: rgba(29, 18, 6, 0.9); color: var(--signal);
+      }
+
+      #tactical-hud {
+        top: 146px; left: 24px; padding: 10px 14px; font-size: 12px; line-height: 1.55;
+        border-color: rgba(79, 223, 255, 0.42); background: rgba(7, 20, 30, 0.86);
+        font-variant-numeric: tabular-nums; pointer-events: none;
+      }
+      #tactical-hud[hidden] { display: none; }
+      #tactical-hud .hud-title { color: #4fdfff; font-weight: 700; letter-spacing: 0.04em; font-size: 11px; }
+      #tactical-hud .hud-note { color: var(--ink-soft); font-size: 10px; margin-top: 2px; }
+
+      .surface {
+        position: fixed;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 10px;
+      }
+
+      #card { top: 20px; right: 24px; width: 280px; }
+      #card-head {
+        display: flex; align-items: baseline; gap: 8px;
+        width: 100%; padding: 14px 16px 0; border: 0; background: none; text-align: left;
+      }
+      #card-name { font-size: 17px; font-weight: 700; }
+      #card-toggle { display: none; margin-left: auto; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+      #focus-explode-btn {
+        display: block; width: calc(100% - 32px); height: 38px; margin: 10px 16px 6px;
+        border: 0; border-radius: 7px; background: var(--signal); color: #1d1206; font-size: 14px; font-weight: 700;
+      }
+      #focus-explode-btn[hidden] { display: none; }
+      #focus-explode-btn:hover { background: #ffc580; }
+      #card-actions { display: flex; gap: 8px; margin: 0 16px 8px; }
+      #card-actions[hidden] { display: none; }
+      #card-actions #focus-explode-btn { flex: 1; width: auto; margin: 0; }
+      #sub-explode-btn {
+        flex: 1; height: 34px; border: 1px solid var(--signal); border-radius: 7px;
+        background: rgba(255, 179, 92, 0.14); color: var(--signal); font-size: 13px; font-weight: 700;
+      }
+      #sub-explode-btn[hidden] { display: none; }
+      #sub-explode-btn:hover { background: rgba(255, 179, 92, 0.25); }
+      #card-body { padding: 4px 16px 16px; }
+      #card-meta { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+      #card-meta:empty { display: none; }
+      #card-code { color: var(--signal); font-weight: 600; }
+      #card-text { margin: 8px 0 0; font-size: 14px; line-height: 1.7; }
+      #card-mlu { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--panel-line); font-size: 13px; line-height: 1.65; }
+      #card-mlu:empty { display: none; }
+
+      #controls {
+        left: 50%; bottom: 18px; transform: translateX(-50%);
+        display: grid; grid-template-columns: auto auto auto; gap: 8px 18px; padding: 10px 12px; white-space: nowrap;
+      }
+      #slider-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-left: 10px; font-size: 14px; }
+      #explode { flex: 1; min-width: 60px; accent-color: var(--signal); }
+      #explode-value { width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+      #toggle {
+        height: 36px; padding: 0 18px; border: 0; border-radius: 7px;
+        background: var(--signal); color: #1d1206; font-size: 14px; font-weight: 700;
+      }
+      #toggle:hover { background: #ffc580; }
+      .group { display: flex; gap: 2px; }
+      .group button {
+        height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: none;
+        font-size: 14px; color: var(--ink-soft);
+      }
+      .group button:hover { background: var(--raised); color: var(--ink); }
+      .group button[aria-pressed="true"] { background: var(--raised); color: var(--ink); font-weight: 600; }
+      #filters button[aria-pressed="true"] { color: var(--signal); }
+      #variants button[aria-pressed="true"] { background: rgba(255, 179, 92, 0.22); color: var(--signal); }
+
+      @media (max-width: 900px) {
+        #title { top: 10px; left: 10px; right: 10px; padding: 9px 14px 10px; }
+        #title h1 { font-size: 16px; }
+        #tools { top: 72px; left: 10px; max-width: calc(100vw - 20px); overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; padding: 4px 6px; }
+        #tools::-webkit-scrollbar { display: none; }
+        #cutaway-slider { width: 72px; }
+        #tactical-hud { top: 114px; left: 10px; padding: 6px 10px; font-size: 11px; }
+        #controls {
+          left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none;
+          display: flex; flex-direction: column; gap: 6px; padding: 8px;
+        }
+        #slider-row { order: -1; padding-left: 6px; }
+        #slider-row label { display: none; }
+        #toggle { height: 44px; }
+        .group { overflow-x: auto; scrollbar-width: none; }
+        .group::-webkit-scrollbar { display: none; }
+        .group button { flex: 1 0 auto; height: 44px; padding: 0 8px; font-size: 13px; }
+        #card { top: auto; left: 10px; right: 10px; width: auto; }
+        #card-head { min-height: 44px; padding: 10px 14px; }
+        #card-name { font-size: 15px; }
+        #card-toggle { display: inline; }
+        #card-actions { margin: 0 14px 10px; }
+        #card-actions #focus-explode-btn, #sub-explode-btn { height: 44px; }
+        #card-body { padding: 0 14px 12px; }
+        #card-text { margin-top: 4px; line-height: 1.6; }
+        #card.collapsed #card-body { display: none; }
+      }
+
+      /* 手機橫屏：標題縮成一行、控制列單列、卡片收在右欄 */
+      @media (max-height: 500px) {
+        #title { top: 8px; left: max(8px, env(safe-area-inset-left)); right: auto; padding: 5px 10px; }
+        #title h1 { font-size: 13px; }
+        #title p { display: none; }
+        #card {
+          top: 8px; right: max(8px, env(safe-area-inset-right)); bottom: auto; left: auto;
+          width: 190px; max-height: calc(100vh - 72px); overflow-y: auto;
+        }
+        #card-head { min-height: 36px; padding: 7px 10px; }
+        #card-name { font-size: 13px; }
+        #card-toggle { display: inline; font-size: 12px; }
+        #card-actions { margin: 0 10px 8px; gap: 6px; }
+        #card-actions #focus-explode-btn, #sub-explode-btn { height: 38px; font-size: 12px; }
+        #card-body { padding: 0 10px 8px; }
+        #card.collapsed #card-body { display: none; }
+        #card-meta { font-size: 12px; }
+        #card-text { margin-top: 4px; font-size: 12px; line-height: 1.55; }
+        #card-mlu { margin-top: 6px; padding-top: 6px; font-size: 12px; line-height: 1.55; }
+        #controls {
+          left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+          bottom: calc(6px + env(safe-area-inset-bottom)); transform: none;
+          display: flex; flex-direction: row; align-items: center; gap: 6px; padding: 4px;
+        }
+        .group { min-width: 0; gap: 0; overflow-x: auto; scrollbar-width: none; }
+        .group::-webkit-scrollbar { display: none; }
+        .group button { flex: 0 0 auto; height: 38px; padding: 0 5px; font-size: 12px; }
+        #slider-row { order: 0; flex: 1 0 170px; gap: 6px; padding-left: 0; }
+        #slider-row label { display: none; }
+        #explode-value { width: 34px; font-size: 12px; }
+        #toggle { height: 38px; padding: 0 10px; font-size: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="title" class="surface">
+      <h1>康定級飛彈巡防艦 V3.1｜全動態展示與巡禮</h1>
+      <p id="hint">外觀示意。拖曳旋轉、滾輪縮放，點部件看說明</p>
+    </header>
+
+    <div id="tools" class="surface" role="toolbar" aria-label="剖面與標註工具">
+      <div class="group" role="group" aria-label="剖面切片">
+        <button type="button" data-cutaway="off" aria-pressed="true">剖面關</button>
+        <button type="button" data-cutaway="long" aria-pressed="false">縱剖</button>
+        <button type="button" data-cutaway="cross" aria-pressed="false">橫剖</button>
+      </div>
+      <div id="cutaway-row" hidden>
+        <input id="cutaway-slider" type="range" min="-1.2" max="1.2" step="0.02" value="0" aria-label="剖面位置" />
+        <output id="cutaway-value" for="cutaway-slider">0.00</output>
+      </div>
+      <button id="labels-toggle" type="button" aria-pressed="false">顯示標籤</button>
+      <button id="motion-toggle" type="button" aria-pressed="false">航行搖晃</button>
+      <button id="strait-toggle" type="button" aria-pressed="false">海峽航行</button>
+      <button id="godseye-btn" type="button" data-preset="godseye">上帝視角</button>
+      <button id="anim-toggle" type="button" aria-pressed="false">裝備動畫</button>
+      <button id="heli-toggle" type="button" aria-pressed="false">直升機起飛</button>
+      <button id="tour-toggle" type="button" aria-pressed="false">自動巡禮</button>
+    </div>
+
+    <aside id="tactical-hud" class="surface" hidden aria-label="台灣海峽態勢 HUD">
+      <div class="hud-title">GOD'S EYE · TAIWAN STRAIT</div>
+      <div id="hud-coords">23.580°N  119.520°E</div>
+      <div><span id="hud-hdg">HDG 018°</span> · <span id="hud-spd">SPD 18.0 kt</span></div>
+      <div class="hud-note">海岸線、中線與航跡均為示意</div>
+    </aside>
+
+    <aside id="card" class="surface collapsed" aria-live="polite">
+      <button id="card-head" type="button" aria-expanded="false" aria-controls="card-body">
+        <span id="card-name">部件說明</span>
+        <span id="card-toggle">展開</span>
+      </button>
+      <div id="card-actions" hidden>
+        <button id="focus-explode-btn" type="button" hidden>單獨展開</button>
+        <button id="sub-explode-btn" type="button" hidden>拆解內部</button>
+      </div>
+      <div id="card-body">
+        <div id="card-meta"></div>
+        <p id="card-text">點擊艦上任一部件，這裡會顯示名稱、分類與機能。</p>
+        <p id="card-mlu"></p>
+      </div>
+    </aside>
+
+    <section id="controls" class="surface" aria-label="構型、分解、篩選與視角控制">
+      <div id="variants" class="group" role="group" aria-label="艦艇構型">
+        <button type="button" data-variant="legacy" aria-pressed="true">原裝構型</button>
+        <button type="button" data-variant="mlu" aria-pressed="false">戰系性能提升</button>
+      </div>
+      <div id="filters" class="group" role="group" aria-label="系統篩選">
+        <button type="button" data-category="all" aria-pressed="true">全部</button>
+        <button type="button" data-category="weapons" aria-pressed="false">武器系統</button>
+        <button type="button" data-category="sensors" aria-pressed="false">偵蒐與雷達</button>
+        <button type="button" data-category="underwater_aviation" aria-pressed="false">水下與航空</button>
+        <button type="button" data-category="structure" aria-pressed="false">艦體結構</button>
+      </div>
+      <div id="presets" class="group" role="group" aria-label="視角">
+        <button type="button" data-preset="iso">全艦斜視</button>
+        <button type="button" data-preset="side">側視</button>
+        <button type="button" data-preset="top">俯視</button>
+        <button type="button" data-preset="bow">艦艏</button>
+        <button type="button" data-preset="aviation">航空特寫</button>
+        <button type="button" data-preset="propulsion">水下推進</button>
+      </div>
+      <div id="slider-row">
+        <label for="explode">分解程度</label>
+        <input id="explode" type="range" min="0" max="100" step="1" value="0" aria-label="分解程度" />
+        <output id="explode-value" for="explode">0%</output>
+        <button id="toggle" type="button">全體分解</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/kangding_v2.js"></script>
+  </body>
+</html>

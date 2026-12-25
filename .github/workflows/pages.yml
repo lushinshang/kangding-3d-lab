@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: docker-3d-lab/workspace/package-lock.json
+
+      - name: Install dependencies
+        working-directory: docker-3d-lab/workspace
+        run: npm ci --no-audit --no-fund
+
+      - name: Build 3D site with relative paths
+        working-directory: docker-3d-lab/workspace
+        run: npx vite build --base=./
+
+      - name: Copy guide HTML and screenshots
+        run: |
+          cp docker-3d-lab-guide.html docker-3d-lab/workspace/dist/guide.html
+          mkdir -p docker-3d-lab/workspace/dist/docker-3d-lab/workspace
+          cp docker-3d-lab/workspace/*.png docker-3d-lab/workspace/dist/docker-3d-lab/workspace/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docker-3d-lab/workspace/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

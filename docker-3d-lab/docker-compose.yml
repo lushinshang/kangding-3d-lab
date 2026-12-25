@@ -1,0 +1,19 @@
+services:
+  lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docker-3d-lab
+    ports:
+      - "127.0.0.1:5173:5173"
+    shm_size: "1gb"
+    volumes:
+      - ./workspace:/workspace
+      - node_modules_data:/workspace/node_modules
+    environment:
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    stdin_open: true
+    tty: true
+
+volumes:
+  node_modules_data:

@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Opus 5.6＋three.js：不用 Blender 就能做 3D？｜影音精讀筆記</title>
+  <meta name="description" content="整理自 AI懶人報影片《Claude Opus 5.6＋three.js：不用 Blender 就能做 3D？實測＋用法全拆解》，結合關鍵畫面截圖、三模型實測比較、第二句話修改實證與可直接複製的 Prompt。">
+  <style>
+    :root {
+      --bg: #f9f7f4;
+      --surface: #ffffff;
+      --surface-warm: #fff8e6;
+      --surface-soft: #f1eee8;
+      --ink: #1a1a1a;
+      --ink-muted: #55524c;
+      --accent: #d99a00;
+      --accent-soft: #f6c945;
+      --teal: #1d4e5f;
+      --teal-soft: #e7f1f4;
+      --border: #e3ded5;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(26, 26, 26, 0.06);
+      --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 72px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.7;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(29, 78, 95, 0.3);
+    }
+    a:hover {
+      border-bottom-color: var(--teal);
+    }
+
+    /* Sticky Top Nav */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 56px;
+      background: rgba(249, 247, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+    .top-nav-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .top-nav-inner::-webkit-scrollbar { display: none; }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+      border-bottom: none;
+    }
+    .nav-link {
+      font-size: 14px;
+      color: var(--ink-muted);
+      border-bottom: none;
+      padding: 6px 2px;
+      transition: color 0.15s ease;
+    }
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    /* Layout containers */
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    header.hero {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 44px 0 28px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: var(--surface-warm);
+      border: 1px solid #f0d788;
+      color: #6b4e00;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      line-height: 1.28;
+      font-weight: 800;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+    .hero-lead {
+      margin: 0 auto 20px;
+      max-width: 640px;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    article.content {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    section.note-section {
+      padding: 36px 0 8px;
+      border-top: 1px solid var(--border);
+    }
+    section.note-section:first-of-type {
+      border-top: none;
+      padding-top: 16px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      line-height: 1.35;
+      font-weight: 700;
+      text-wrap: balance;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .sec-tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.12rem;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--teal);
+    }
+    p {
+      margin: 0 0 14px;
+      font-size: 16.5px;
+      line-height: 1.7;
+    }
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 1.35em;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Callouts & Cards */
+    .tldr-box {
+      background: var(--surface-warm);
+      border: 1px solid #ecd58a;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 18px 0 24px;
+    }
+    .tldr-box strong.tldr-title {
+      display: block;
+      font-size: 14px;
+      color: #6b4e00;
+      margin-bottom: 6px;
+    }
+    .tldr-box p:last-child, .tldr-box ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .callout-teal {
+      background: var(--teal-soft);
+      border: 1px solid #c5dce3;
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 18px 0;
+    }
+    .callout-teal p:last-child { margin-bottom: 0; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .card-label.warn {
+      color: #7c3f00;
+      background: #fdebd3;
+    }
+    .card-label.gold {
+      color: #6b4e00;
+      background: var(--surface-warm);
+    }
+    .card h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+    .card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-muted);
+      line-height: 1.58;
+    }
+
+    /* Timeline pills */
+    .timeline {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 16px;
+    }
+    .timeline li {
+      margin: 0;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14.5px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .timeline .ts {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      border-bottom: none;
+      flex-shrink: 0;
+    }
+
+    /* Figures (Break out slightly on desktop, up to 860px) */
+    figure.frame-fig {
+      margin: 22px auto 26px;
+      max-width: 860px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    figure.frame-fig img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    figure.frame-fig figcaption {
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border);
+      background: #fcfbf9;
+    }
+    figure.frame-fig figcaption strong {
+      color: var(--ink);
+    }
+
+    /* SVG Diagram container */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px 12px;
+      margin: 20px 0 24px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .diagram-caption {
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Glossary details */
+    details.glossary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 18px 0;
+      padding: 12px 16px;
+    }
+    details.glossary summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 15.5px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.glossary summary::-webkit-details-marker { display: none; }
+    details.glossary summary::after {
+      content: "展開";
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    details.glossary[open] summary::after {
+      content: "收合";
+    }
+    .glossary-list {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .glossary-item {
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .glossary-item strong {
+      color: var(--teal);
+    }
+
+    /* Prompt copy box */
+    .prompt-box {
+      background: #1f2428;
+      color: #f3f1ed;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 18px 0 22px;
+      box-shadow: var(--shadow);
+    }
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #2b3136;
+      border-bottom: 1px solid #3c4349;
+      font-size: 13px;
+      color: #d6d2c9;
+    }
+    .copy-btn {
+      background: var(--accent-soft);
+      color: #1a1a1a;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #ffda66; }
+    .prompt-body {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Model compare cards (vertical friendly) */
+    .compare-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 18px 0;
+      box-shadow: var(--shadow);
+    }
+    .compare-group h4 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .compare-rows {
+      display: grid;
+      gap: 10px;
+    }
+    .compare-row {
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+    .compare-row.winner {
+      background: var(--surface-warm);
+      border: 1px solid #ecd58a;
+    }
+    .model-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-right: 6px;
+      background: #ded9cf;
+      color: #2f2d29;
+    }
+    .compare-row.winner .model-badge {
+      background: var(--accent-soft);
+      color: #1a1a1a;
+    }
+
+    /* Footer */
+    footer.note-footer {
+      max-width: 720px;
+      margin: 40px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    footer.note-footer ul {
+      padding-left: 1.2em;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(20, 20, 20, 0.9);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.is-open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-hint {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 13.5px;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      header.hero {
+        text-align: left;
+        padding: 28px 0 18px;
+      }
+      .hero-meta {
+        justify-content: flex-start;
+      }
+      p { font-size: 16px; }
+      figure.frame-fig {
+        border-radius: 10px;
+      }
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="章節導覽">
+    <div class="top-nav-inner">
+      <a class="nav-brand" href="#top">3D 實測筆記</a>
+      <a class="nav-link" href="#overview">總覽</a>
+      <a class="nav-link" href="#modelhouse">模型屋觀念</a>
+      <a class="nav-link" href="#showcase">社群作品</a>
+      <a class="nav-link" href="#benchmark">三模型實測</a>
+      <a class="nav-link" href="#second-prompt">第二句話</a>
+      <a class="nav-link" href="#limits">限制與邊界</a>
+      <a class="nav-link" href="#start">直接上手</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap" id="top">
+    <header class="hero">
+      <span class="hero-eyebrow">影音精讀筆記・結合原片截圖與完整字幕</span>
+      <h1>Claude Opus 5.6＋three.js：不用 Blender 就能做 3D？</h1>
+      <p class="hero-lead">
+        一句話確實能生出打開就能看、能玩的 3D 畫面。不過真正拉開差距的，不是第一句「抽卡」，而是把場景做成<strong>可以逐項修改的模型屋</strong>。
+      </p>
+      <div class="hero-meta">
+        <span>來源：AI懶人報（片長 13:12）</span>
+        <span>發布日期：2026-12-24</span>
+        <span><a href="https://www.youtube.com/watch?v=zXOO_hOPmCE" target="_blank" rel="noopener">原影片連結</a></span>
+      </div>
+    </header>
+
+    <article class="content">
+
+      <!-- 1. Overview -->
+      <section class="note-section" id="overview">
+        <div class="tldr-box">
+          <strong class="tldr-title">一句話先帶走</strong>
+          <ul>
+            <li><strong>核心原理</strong>：<code>three.js</code> 負責在瀏覽器畫出 3D，Claude 負責寫程式，你拿到的是一間可重複播放、可精準修改的「模型屋」。</li>
+            <li><strong>模型選擇</strong>：想先試點子用 <strong>Sonnet 5.6</strong>（約 2～3 分鐘，免費版可用）；要拿出去展示用 <strong>Opus 5.6</strong>（約 6 分鐘，細節、空間感與自動補完敘事明顯勝出）。</li>
+            <li><strong>重要提醒</strong>：「不用 Blender」只對一半——幾何規則的東西（機器人、車子、耳機、房間）很強，但真人臉孔、手指與衣物皺摺仍需專業建模或現成資產。</li>
+            <li><strong>必備技巧</strong>：Prompt 結尾務必加上「<strong>做完自己打開、截圖檢查一次，修好再交付</strong>」。</li>
+          </ul>
+        </div>
+
+        <h2><span class="sec-tag">章節</span>影片時間軸（點擊可跳至原片位置）</h2>
+        <ul class="timeline">
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=0s" target="_blank" rel="noopener">00:00</a><span>一句話做出來的動畫、遊戲、網站</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=26s" target="_blank" rel="noopener">00:26</a><span>three.js 是什麼</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=66s" target="_blank" rel="noopener">01:06</a><span>跟 AI 生圖／生影片差在哪裡</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=186s" target="_blank" rel="noopener">03:06</a><span>大家用 Claude 做了什麼（4＋1 種玩法）</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=358s" target="_blank" rel="noopener">05:58</a><span>同一句話，實測三個 Claude 模型</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=562s" target="_blank" rel="noopener">09:22</a><span>第二句話才是重點（精準修改驗證）</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=614s" target="_blank" rel="noopener">10:14</a><span>現在還做不好的三件事</span></li>
+          <li><a class="ts" href="https://www.youtube.com/watch?v=zXOO_hOPmCE&t=661s" target="_blank" rel="noopener">11:01</a><span>怎麼開始：可直接貼的 Prompt</span></li>
+        </ul>
+      </section>
+
+      <!-- 2. Model House Concept -->
+      <section class="note-section" id="modelhouse">
+        <h2><span class="sec-tag">01</span>觀念拆解：three.js 就像一間「模型屋」</h2>
+        <p>
+          瀏覽器本來就會畫 3D，但它只認得點、線和三角形。如果要自己擺出一張沙發，就得手算幾百個三角形的座標。<code>three.js</code> 是 2010 年就有的免費開源工具（MIT 授權），讓你只要寫「這裡放方塊、那裡打一盞燈」，剩下的它幫你算完。過去門檻是「要會寫程式」，現在寫程式的人換成 AI，人負責把想看到的畫面說清楚。
+        </p>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-label">AI 生圖／生影片</span>
+            <h4>給你一張「照片」</h4>
+            <p>漂亮、速度快，但你走不進去，也看不到沙發背後。想把沙發改成綠色，往往整張重畫、連窗戶和地毯一起走樣；每次重跑結果都不同。</p>
+          </div>
+          <div class="card">
+            <span class="card-label gold">Claude ＋ three.js</span>
+            <h4>給你一間「模型屋」</h4>
+            <p>每個物件都是獨立設定。播 100 次結果 100 次完全一樣。把沙發顏色改掉，其他東西一動也不動，保留滿意處、只改不滿意處。</p>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/01_summary_modelhouse.jpg" alt="模型屋四大元素整理：形狀、材質、燈光、鏡頭，鏡頭給誰控制決定是影片、遊戲還是網站" loading="lazy">
+          <figcaption><strong>05:50 畫面整理</strong>：形狀、材質、燈光、鏡頭四樣都可以分開改；把鏡頭交給不同對象控制，就能切換成三種完全不同的作品。</figcaption>
+        </figure>
+
+        <div class="diagram-box" aria-label="模型屋架構與輸出類型關係圖">
+          <svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svg-house-title">
+            <title id="svg-house-title">three.js 模型屋四元件與鏡頭控制輸出圖</title>
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4e5f"/>
+              </marker>
+            </defs>
+            <rect x="14" y="16" width="380" height="178" rx="14" fill="#fff8e6" stroke="#ecd58a" stroke-width="2"/>
+            <text x="34" y="42" font-size="14" font-weight="700" fill="#6b4e00">場景（Scene）：一間可重複修改的模型屋</text>
+
+            <rect x="34" y="58" width="160" height="52" rx="9" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="114" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">形狀（Mesh）</text>
+            <text x="114" y="99" text-anchor="middle" font-size="12" fill="#55524c">三角形拼出的幾何</text>
+
+            <rect x="214" y="58" width="160" height="52" rx="9" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="294" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">材質（Material）</text>
+            <text x="294" y="99" text-anchor="middle" font-size="12" fill="#55524c">布料／木頭／金屬</text>
+
+            <rect x="34" y="124" width="160" height="52" rx="9" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="114" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">燈光（Lighting）</text>
+            <text x="114" y="165" text-anchor="middle" font-size="12" fill="#55524c">方向與色溫決定氣氛</text>
+
+            <rect x="214" y="124" width="160" height="52" rx="9" fill="#e7f1f4" stroke="#1d4e5f" stroke-width="1.8"/>
+            <text x="294" y="147" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4e5f">鏡頭（Camera）</text>
+            <text x="294" y="165" text-anchor="middle" font-size="12" fill="#1d4e5f">交給誰控制？</text>
+
+            <line x1="374" y1="150" x2="452" y2="48" stroke="#1d4e5f" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="374" y1="150" x2="452" y2="105" stroke="#1d4e5f" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="374" y1="150" x2="452" y2="162" stroke="#1d4e5f" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <rect x="460" y="24" width="204" height="46" rx="9" fill="#ffffff" stroke="#1d4e5f" stroke-width="1.5"/>
+            <text x="562" y="45" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">🎬 動畫影片</text>
+            <text x="562" y="61" text-anchor="middle" font-size="11.5" fill="#55524c">照排好的路線移動</text>
+
+            <rect x="460" y="82" width="204" height="46" rx="9" fill="#ffffff" stroke="#1d4e5f" stroke-width="1.5"/>
+            <text x="562" y="103" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">🎮 互動遊戲</text>
+            <text x="562" y="119" text-anchor="middle" font-size="11.5" fill="#55524c">交給玩家鍵盤控制</text>
+
+            <rect x="460" y="140" width="204" height="46" rx="9" fill="#ffffff" stroke="#1d4e5f" stroke-width="1.5"/>
+            <text x="562" y="161" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">🌐 產品網站</text>
+            <text x="562" y="177" text-anchor="middle" font-size="11.5" fill="#55524c">跟著網頁捲動旋轉／拆解</text>
+          </svg>
+          <div class="diagram-caption">同一個場景，只換掉「鏡頭控制權」，就能產出影片、遊戲或網站。</div>
+        </div>
+
+        <details class="glossary">
+          <summary>專有名詞速查字典（跟 AI 對話時好用）</summary>
+          <div class="glossary-list">
+            <div class="glossary-item"><strong>Scene（場景）</strong>：最外面的容器／空地，所有物件、燈光、攝影機都擺在裡面。</div>
+            <div class="glossary-item"><strong>Mesh（網格／形狀）</strong>：用三角形拼出來的立體物件；三角形越多越圓滑，但沒上色前像石膏模型。</div>
+            <div class="glossary-item"><strong>Material（材質）</strong>：穿在形狀外面的表皮，決定它是布料、木頭、金屬、反光或霧面。</div>
+            <div class="glossary-item"><strong>Lighting（燈光）</strong>：決定畫面的氣氛與立體感。<strong>畫面看起來廉價時，先改燈光，別急著加物件。</strong></div>
+            <div class="glossary-item"><strong>Shader（著色器）</strong>：決定畫面上每個像素顏色的程式，用來做積水倒影、霓虹光暈、海面波紋。你不用會寫，直接講「地上要有積水倒影」即可。</div>
+          </div>
+        </details>
+
+        <figure class="frame-fig">
+          <img src="images/02_lighting_compare.jpg" alt="社群作品 @leverage_wolf 場景：左邊沒有打光，右邊有打光，同樣物件數但質感差很多" loading="lazy">
+          <figcaption><strong>02:29 燈光差異實例（畫面：@leverage_wolf）</strong>：東西一樣多，左邊無打光像平面貼圖，右邊有打光就立刻出現層次與質感。</figcaption>
+        </figure>
+      </section>
+
+      <!-- 3. Community Showcase -->
+      <section class="note-section" id="showcase">
+        <h2><span class="sec-tag">02</span>大家拿它做出了什麼？4＋1 種玩法與成本</h2>
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-label">玩法 1</span>
+            <h4>動畫短片</h4>
+            <p>橘貓跨年故事（只傳一則訊息、AI 自主做兩小時多，含劇情／角色／鏡頭／配樂）；也有 2D 紙片立在 3D 空間做出立體景深的漫畫風。</p>
+          </div>
+          <div class="card">
+            <span class="card-label">玩法 2</span>
+            <h4>3D 遊戲</h4>
+            <p>雨夜未來伊斯坦堡（睡前一句話，早上能玩）。想做得紮實就別只靠一句話：<strong>先用灰色方塊驗證動線與手感</strong>，順了再換成房子、燈光與音樂。</p>
+          </div>
+          <div class="card">
+            <span class="card-label">玩法 3</span>
+            <h4>可走入的場景</h4>
+            <p>紐約時代廣場 17 分鐘出初版（車子會煞車），再補一句「做漂亮一點」就加上積水倒影；另有無 Blender 純程式拼出客廳走往泳池的房屋。</p>
+          </div>
+          <div class="card">
+            <span class="card-label">玩法 4</span>
+            <h4>產品互動網站</h4>
+            <p>深海探測器往下捲就分解，甚至可用 Claude 3D Builds＋Blender 做精細零件，再搬進 three.js 網頁裡互動；也有會隨滑鼠轉動的 3D 眼睛。</p>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/03_submarine_3dbuilds.jpg" alt="@Chase-H-AI 深海探測器互動網頁，零件標示清楚且可點擊分解" loading="lazy">
+          <figcaption><strong>05:10 混搭示範（畫面：@Chase-H-AI）</strong>：精細零件先用 3D Builds／Blender 做好，再搬進 three.js 做捲動旋轉與互動拆解，工具不一定要二選一。</figcaption>
+        </figure>
+
+        <figure class="frame-fig">
+          <img src="images/04_blockout_to_ai.jpg" alt="@FlorenzErstling 先用 three.js 方塊排好鏡頭與恐龍出現時機，再交給影片 AI" loading="lazy">
+          <figcaption><strong>05:29 第五種特別用法（畫面：@FlorenzErstling）</strong>：先用 three.js 擺陽春方塊鎖死鏡頭走位與節奏，再交給影片生成 AI 渲染成寫實畫面，不必一直重抽。</figcaption>
+        </figure>
+
+        <div class="callout-teal">
+          <p><strong>花費參考</strong>：片中那幾個「一句話作品」是同一位作者在一晚內做完的，訂閱 <strong>100 美元／月</strong>方案，只用掉當週額度的 <strong>8%</strong>（當時適逢官方額度加倍，平常建議抓兩倍）。如果是 <strong>20 美元／月</strong>方案，先從小場景開始練習即可。</p>
+        </div>
+      </section>
+
+      <!-- 4. Benchmark -->
+      <section class="note-section" id="benchmark">
+        <h2><span class="sec-tag">03</span>三模型實測：同一句話，差距在「你沒說的部分」</h2>
+        <p>
+          Anthropic 於 12 月 21 日推出 <strong>Opus 5.6</strong> 與 <strong>Sonnet 5.6</strong>（價格與 Opus 5.5 相同）。官方提到 Opus 5.6 在模擬、視覺化與 3D 模型能力大幅提升，但沒直接提到 three.js，於是作者做了嚴謹對照：<strong>每個模型從空資料夾開始、拿到一模一樣的 Prompt、做完只自己看一次並修一輪就交卷</strong>（並每題各測兩輪防止運氣成分）。
+        </p>
+
+        <figure class="frame-fig">
+          <img src="images/05_three_models_grid.jpg" alt="同一句話三個模型 3x3 實測對照表：Opus 5.5、Opus 5.6、Sonnet 5.6" loading="lazy">
+          <figcaption><strong>06:22 實測總覽</strong>：三個模型的作品<strong>全部都能直接打開玩／看</strong>，差別在於畫面完整度、空間判斷與細節發想。</figcaption>
+        </figure>
+
+        <div class="compare-group">
+          <h4>題目 1：10 秒機器人跳屋頂短片</h4>
+          <p style="font-size:14px;color:var(--ink-muted);margin-bottom:10px;">條件：下雨的霓虹城市、從一個屋頂跳到另一個屋頂、鏡頭環繞且具電影感。</p>
+          <div class="compare-rows">
+            <div class="compare-row"><span class="model-badge">Opus 5.5</span>機器人會跳、鏡頭也有繞，但城市只是發亮格子、主體過曝，跳到一半還跑出畫面。</div>
+            <div class="compare-row"><span class="model-badge">Sonnet 5.6</span>機器人可愛很多、有表情也有招牌字，但整體偏暗、背景略雜亂。</div>
+            <div class="compare-row winner"><span class="model-badge">Opus 5.6 勝</span>看得懂「拉麵／餃子／不夜城」招牌、積水倒影、遠景景深模糊；<strong>沒被要求卻自己加了「對大月亮揮手」結局</strong>。第二輪抽樣換成紅圍巾 07 號機器人，水準依舊一致。</div>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/06_robot_opus56.jpg" alt="Opus 5.6 製作的霓虹雨夜機器人跳屋頂短片畫面" loading="lazy">
+          <figcaption><strong>07:05 Opus 5.6 動畫實測</strong>：題目沒指定招牌文字與結局，它自己補齊中文看板、積水反射與景深氛圍。</figcaption>
+        </figure>
+
+        <div class="compare-group">
+          <h4>題目 2：瀏覽器 3D 賽車遊戲（方向鍵＋計分）</h4>
+          <div class="compare-rows">
+            <div class="compare-row"><span class="model-badge">Opus 5.5</span>能吃金幣、閃三角錐，但賽道只有自己一台車，開一圈就無聊。</div>
+            <div class="compare-row"><span class="model-badge">Sonnet 5.6</span>多了對手、小地圖與倒數計時，已像完整遊戲，畫面較精簡。</div>
+            <div class="compare-row winner"><span class="model-badge">Opus 5.6 勝</span>第一輪有 5 台對手、看台、燈塔、海、甩尾與加速板；第二輪甚至做成<strong>台灣環島大賽</strong>（綠色路牌、起點牌樓、路上撿鳳梨）。</div>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/07_racing_taiwan.jpg" alt="Opus 5.6 第二輪產出的台灣環島大賽賽車遊戲" loading="lazy">
+          <figcaption><strong>08:06 Opus 5.6 第二輪實測</strong>：綠色路牌、環島牌樓、海邊風電與小地圖，空間配置一次到位。</figcaption>
+        </figure>
+
+        <div class="compare-group">
+          <h4>題目 3：無線耳機產品網站（往下捲動展開零件）</h4>
+          <div class="compare-rows">
+            <div class="compare-row"><span class="model-badge">Opus 5.5</span>常見黑色科技風（KUBE ONE），零件散開後標題壓在上方不易閱讀。</div>
+            <div class="compare-row"><span class="model-badge">Sonnet 5.6</span>耳塞式（MUSS），九層零件橫排並逐一標名，乾淨俐落。</div>
+            <div class="compare-row winner"><span class="model-badge">Opus 5.6 勝</span>自創品牌「<strong>鳴石</strong>」，統一墨綠配色；耳機分九層，發聲單體還能再拆一次，底部可切換顏色。</div>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/08_earphone_compare.jpg" alt="Opus 5.6 製作的鳴石耳機產品網站九層結構分解畫面" loading="lazy">
+          <figcaption><strong>08:38 Opus 5.6 網站實測</strong>：品牌視覺一致性、排版留白與互動層次（單體再拆一次）均優於另外兩組。</figcaption>
+        </figure>
+
+        <div class="callout-teal">
+          <p><strong>空間判斷與選型建議</strong>：做 3D 最常出錯的是物件穿模／錯位（例如賽車車頂號碼「28」陷進車頂），Opus 5.6 看截圖自己發現並修了兩次才修好。實務分工很簡單：<strong>Sonnet 5.6（2～3 分鐘）拿來快速試點子</strong>；<strong>Opus 5.6（約 6 分鐘）拿來產出對外展示版</strong>。</p>
+        </div>
+      </section>
+
+      <!-- 5. Second Prompt -->
+      <section class="note-section" id="second-prompt">
+        <h2><span class="sec-tag">04</span>「第二句話」才是分水嶺</h2>
+        <p>
+          作者認為這段測試比第一句還重要：他對 Opus 5.6 下指令「<strong>其他都不要動，只改一件事</strong>」。結果在不到一分鐘內精準完成，這正是「模型屋」碾壓影片生成 AI 的地方。
+        </p>
+
+        <figure class="frame-fig">
+          <img src="images/09_second_prompt_robot.jpg" alt="第二句話測試：機器人改成藍色並加上紅色披風，鏡頭、招牌與跳躍節奏完全一致" loading="lazy">
+          <figcaption><strong>09:35 實測一</strong>：「機器人改成藍色，再幫它加一條紅色披風，其他都不要動。」鏡頭、招牌、跳躍節奏完全一致，只有主角換裝。</figcaption>
+        </figure>
+
+        <figure class="frame-fig">
+          <img src="images/10_second_prompt_sunset.jpg" alt="第二句話測試：賽車時間改成傍晚，賽道、對手與分數完全不變" loading="lazy">
+          <figcaption><strong>09:46 實測二</strong>：「時間改成傍晚，太陽快下山，其他都不要動。」賽道、對手、分數全保留，只有天空色溫與影子跟著改變。</figcaption>
+        </figure>
+      </section>
+
+      <!-- 6. Limits -->
+      <section class="note-section" id="limits">
+        <h2><span class="sec-tag">05</span>什麼時候該用？現在還做不好的三件事</h2>
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-label gold">最適合用 three.js</span>
+            <h4>互動、解釋、反覆修改</h4>
+            <p>產品頁／活動頁（讓訪客自己轉動拆解）、說明運作原理（耳機結構、咖啡機、房間配置）、需要長期微調的小遊戲與動畫短片。</p>
+          </div>
+          <div class="card">
+            <span class="card-label">不建議用 three.js</span>
+            <h4>只要一張靜態美圖</h4>
+            <p>如果不需要轉動、互動或後續精準改某一個元素，直接用生圖 AI 快得多也漂亮得多。</p>
+          </div>
+        </div>
+
+        <h3>目前明確做不好的三個邊界</h3>
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-label warn">限制 1</span>
+            <h4>真實的人類</h4>
+            <p>程式最擅長拼方塊、圓球、圓柱（機器人／車子／耳機）；但人臉、手部、衣物皺摺沒有規則幾何，怎麼拼都像假人。真人角色仍需 Blender 精雕或匯入現成模型。</p>
+          </div>
+          <div class="card">
+            <span class="card-label warn">限制 2</span>
+            <h4>好不好玩（手感）</h4>
+            <p>Claude 會截圖抓「畫面有沒有壞掉」，但「車子太滑、關卡太簡單」這類體感問題，必須由人實際玩過再告訴它調整。</p>
+          </div>
+          <div class="card">
+            <span class="card-label warn">限制 3</span>
+            <h4>好不好聽（聲音）</h4>
+            <p>AI 能寫程式合成音效與配樂，但它<strong>自己聽不到</strong>。對聲音品質有要求時，建議換成現成的音樂與音效素材。</p>
+          </div>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/11_human_limit.jpg" alt="@ShabNoorAI 空手道人物畫面，動作由 three.js 控制，但身體與臉部仍需靠 Blender" loading="lazy">
+          <figcaption><strong>10:24 真人限制（畫面：@ShabNoorAI）</strong>：空手道動作能用 three.js 驅動，但角色模型初版臉部五官幾乎看不見，牙齒在喊叫時還會拉長。</figcaption>
+        </figure>
+      </section>
+
+      <!-- 7. How to start -->
+      <section class="note-section" id="start">
+        <h2><span class="sec-tag">06</span>直接上手：可複製 Prompt 與排錯技巧</h2>
+        <p>打開你平常用的 AI Agent（Claude Code、Codex 或 Gemini 都可以），把下面這段話貼給它：</p>
+
+        <div class="prompt-box">
+          <div class="prompt-head">
+            <span>片尾實測 Prompt 模板（可直接複製修改）</span>
+            <button class="copy-btn" type="button" id="copyPromptBtn">複製 Prompt</button>
+          </div>
+          <pre class="prompt-body" id="promptText">用 three.js 做一個瀏覽器打開就能看的 3D 場景：下雨的深夜，一間亮著燈的小咖啡店，鏡頭慢慢繞一圈。做完自己打開、截圖檢查一次，把看起來不對的地方修好，再告訴我怎麼打開。</pre>
+        </div>
+
+        <figure class="frame-fig">
+          <img src="images/12_rainy_cafe_result.jpg" alt="Claude Opus 5.6 依據範例 Prompt 自檢修復約 8 分鐘完成的雨夜咖啡成品" loading="lazy">
+          <figcaption><strong>11:25 實測成品</strong>：看板「雨夜咖啡」、甜點櫃、黑板「下雨天熱可可半價」與窗邊的貓都是 AI 自己加的。過程中歷經「全黑路燈算錯 → 修好燈但雨不見 → 雨太粗太亮 → 8 分鐘自主修復完成」。</figcaption>
+        </figure>
+
+        <div class="diagram-box" aria-label="Prompt 五格結構圖">
+          <svg viewBox="0 0 680 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="svg-prompt-title">
+            <title id="svg-prompt-title">3D Prompt 五格結構</title>
+            <rect x="8" y="18" width="122" height="84" rx="10" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="69" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4e5f">1. 用什麼做</text>
+            <text x="69" y="70" text-anchor="middle" font-size="12" fill="#55524c">指定 three.js</text>
+            <text x="69" y="88" text-anchor="middle" font-size="11.5" fill="#777">瀏覽器可開</text>
+
+            <rect x="142" y="18" width="122" height="84" rx="10" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="203" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4e5f">2. 畫面有什麼</text>
+            <text x="203" y="70" text-anchor="middle" font-size="12" fill="#55524c">主體與材質</text>
+            <text x="203" y="88" text-anchor="middle" font-size="11.5" fill="#777">布／皮／反光</text>
+
+            <rect x="276" y="18" width="122" height="84" rx="10" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="337" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4e5f">3. 什麼光線</text>
+            <text x="337" y="70" text-anchor="middle" font-size="12" fill="#55524c">具體環境描述</text>
+            <text x="337" y="88" text-anchor="middle" font-size="11.5" fill="#777">如黃昏開一盞燈</text>
+
+            <rect x="410" y="18" width="122" height="84" rx="10" fill="#ffffff" stroke="#e3ded5" stroke-width="1.5"/>
+            <text x="471" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4e5f">4. 鏡頭怎麼動</text>
+            <text x="471" y="70" text-anchor="middle" font-size="12" fill="#55524c">環繞／捲動／低拍</text>
+            <text x="471" y="88" text-anchor="middle" font-size="11.5" fill="#777">決定作品類型</text>
+
+            <rect x="544" y="18" width="128" height="84" rx="10" fill="#fff8e6" stroke="#d99a00" stroke-width="2"/>
+            <text x="608" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="#6b4e00">5. 最後必留！</text>
+            <text x="608" y="70" text-anchor="middle" font-size="12" fill="#1a1a1a">自己截圖檢查</text>
+            <text x="608" y="88" text-anchor="middle" font-size="11.5" fill="#6b4e00">修好再交付</text>
+          </svg>
+          <div class="diagram-caption">少了第 5 格，AI 常常沒看過畫面就跟你說「做好了」。</div>
+        </div>
+
+        <h3>交付與常見排錯</h3>
+        <ul>
+          <li><strong>形容越具體越好</strong>：說「漂亮一點」AI 不知道你要什麼；說「黃昏、屋裡只開一盞燈、鏡頭放低一點、布面沙發不反光」效果差非常多。</li>
+          <li><strong>不想安裝任何東西</strong>：直接貼到 Claude 網頁版也能先玩。</li>
+          <li><strong>打開網頁是空白的？</strong>：多半是本機瀏覽器擋了外部檔案讀取，直接回一句「<strong>幫我改成一個檔案就能直接打開</strong>」。</li>
+          <li><strong>要分享給別人</strong>：請 AI 幫你部署到網路上給連結；想要純影片檔，請它輸出成 <code>mp4</code>。</li>
+        </ul>
+
+        <div class="tldr-box">
+          <strong class="tldr-title">結尾校準</strong>
+          <p>第一句做出來的，只是「Claude 想像的樣子」。你想要什麼顏色、什麼光線、鏡頭停在哪裡——<strong>從第二句開始告訴它，它才會真正變成你的作品。</strong></p>
+        </div>
+      </section>
+    </article>
+
+    <footer class="note-footer">
+      <p><strong>資料來源與出處（整理自原影片說明欄）</strong></p>
+      <ul>
+        <li>原影片：<a href="https://www.youtube.com/watch?v=zXOO_hOPmCE" target="_blank" rel="noopener">AI懶人報｜Claude Opus 5.6＋three.js：不用 Blender 就能做 3D？實測＋用法全拆解</a></li>
+        <li>官方資料：<a href="https://www.anthropic.com/news/claude-opus-5-6" target="_blank" rel="noopener">Anthropic Opus 5.6 / Sonnet 5.6 公告</a>、<a href="https://threejs.org" target="_blank" rel="noopener">three.js 官網</a>、<a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">three.js GitHub (MIT)</a></li>
+        <li>片中引用創作者：
+          <a href="https://www.youtube.com/watch?v=1A7S_TuaY-Y" target="_blank" rel="noopener">Uğur Keşkekçi</a>、
+          <a href="https://www.youtube.com/watch?v=5mKpAhcExiQ" target="_blank" rel="noopener">Shabbir Noor AI</a>、
+          <a href="https://www.youtube.com/watch?v=Woq60Io0qUM" target="_blank" rel="noopener">SciSam</a>、
+          <a href="https://www.youtube.com/watch?v=FFBE-CVq_p8" target="_blank" rel="noopener">Leverage Wolf</a>、
+          <a href="https://www.youtube.com/watch?v=JAK_xEmRack" target="_blank" rel="noopener">Chase AI</a>、
+          <a href="https://www.youtube.com/watch?v=Blu9ZDyThY4" target="_blank" rel="noopener">Skai Generated</a>、
+          <a href="https://www.youtube.com/watch?v=AvBFldMVfwU" target="_blank" rel="noopener">Yıldız Dikme</a>、
+          <a href="https://www.youtube.com/watch?v=JZ0CVnz5jbw" target="_blank" rel="noopener">Florenz Erstling</a>
+        </li>
+      </ul>
+      <p>筆記整理方式：先將影片無損切段並逐段檢視畫面，再核對繁中字幕與說明欄資料整理而成；所有圖片皆擷取自本機下載之原影片，點擊圖片可放大檢視。</p>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="放大檢視圖片">
+    <span class="lightbox-hint">點擊任意處或按 Esc 關閉</span>
+    <img src="" alt="">
+  </div>
+
+  <script>
+    (function () {
+      // Lightbox for images
+      var lightbox = document.getElementById("lightbox");
+      var lightboxImg = lightbox.querySelector("img");
+      function openLightbox(img) {
+        lightboxImg.src = img.currentSrc || img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add("is-open");
+      }
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        lightboxImg.src = "";
+      }
+      document.querySelectorAll("figure.frame-fig img").forEach(function (img) {
+        img.addEventListener("click", function () { openLightbox(img); });
+      });
+      lightbox.addEventListener("click", closeLightbox);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeLightbox();
+      });
+
+      // Copy Prompt button
+      var copyBtn = document.getElementById("copyPromptBtn");
+      var promptText = document.getElementById("promptText").textContent;
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(promptText).then(function () {
+            copyBtn.textContent = "已複製";
+            setTimeout(function () { copyBtn.textContent = "複製 Prompt"; }, 1800);
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = promptText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          copyBtn.textContent = "已複製";
+          setTimeout(function () { copyBtn.textContent = "複製 Prompt"; }, 1800);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

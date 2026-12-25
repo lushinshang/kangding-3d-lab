@@ -1,0 +1,11 @@
+# 大型影片與暫存檔（避免超過 GitHub 單檔 100 MB 限制）
+*.mp4
+*.mkv
+*.mov
+.DS_Store
+
+# Node 與建置產物
+**/node_modules/
+docker-3d-lab/workspace/dist/
+docker-3d-lab/workspace/before/
+*.log

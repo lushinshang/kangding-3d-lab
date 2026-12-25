@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>康定級飛彈巡防艦 3D 結構分解圖（外觀示意）</title>
+    <style>
+      :root {
+        --paper: #faf7f0;
+        --line: #d5d8d6;
+        --navy: #15324b;
+        --navy-soft: #4a6073;
+        --amber: #c26a12;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #dbe6ef;
+        color: var(--navy);
+        font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      }
+      canvas { display: block; touch-action: none; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+      #title { position: fixed; top: 20px; left: 24px; max-width: 480px; pointer-events: none; }
+      #title h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; }
+      #title p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--navy-soft); }
+
+      .surface {
+        position: fixed;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(21, 50, 75, 0.12);
+      }
+
+      #card { top: 20px; right: 24px; width: 264px; }
+      #card-head {
+        display: flex; align-items: baseline; gap: 8px;
+        width: 100%; padding: 14px 16px 0; border: 0; background: none; text-align: left;
+      }
+      #card-name { font-size: 17px; font-weight: 700; }
+      #card-toggle { display: none; margin-left: auto; font-size: 13px; color: var(--navy-soft); white-space: nowrap; }
+      #card-body { padding: 4px 16px 16px; }
+      #card-code { font-size: 13px; color: var(--amber); font-weight: 600; }
+      #card-code:empty { display: none; }
+      #card-text { margin: 8px 0 0; font-size: 14px; line-height: 1.7; }
+
+      #controls {
+        left: 50%; bottom: 20px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 20px; padding: 10px 14px; white-space: nowrap;
+      }
+      #slider-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+      #explode { width: 190px; accent-color: var(--navy); }
+      #explode-value { width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+      #toggle {
+        height: 38px; padding: 0 16px; border: 0; border-radius: 7px;
+        background: var(--navy); color: var(--paper); font-size: 14px; font-weight: 600;
+      }
+      #toggle:hover { background: #21486a; }
+      #presets { display: flex; gap: 2px; }
+      #presets button {
+        height: 38px; padding: 0 11px; border: 0; border-radius: 7px; background: none; font-size: 14px;
+      }
+      #presets button:hover { background: #ece8dd; }
+      #presets button[aria-pressed="true"] { background: #dde6ed; font-weight: 600; }
+
+      @media (max-width: 900px) {
+        #title { top: 14px; left: 16px; right: 16px; }
+        #title h1 { font-size: 17px; }
+        #controls {
+          left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); transform: none;
+          flex-wrap: wrap; gap: 8px 12px; padding: 10px;
+        }
+        #slider-row { flex: 1; min-width: 0; }
+        #explode { flex: 1; width: 0; min-width: 60px; }
+        #slider-row label { display: none; }
+        #toggle { height: 44px; }
+        #presets { width: 100%; }
+        #presets button { flex: 1; height: 44px; padding: 0 2px; font-size: 13px; }
+        #card {
+          top: auto; left: 10px; right: 10px; width: auto;
+          bottom: calc(132px + env(safe-area-inset-bottom));
+        }
+        #card-head { min-height: 44px; padding: 10px 14px; }
+        #card-name { font-size: 15px; }
+        #card-toggle { display: inline; }
+        #card-body { padding: 0 14px 12px; }
+        #card-text { margin-top: 4px; line-height: 1.6; }
+        #card.collapsed #card-body { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="title">
+      <h1>康定級飛彈巡防艦 3D 結構分解圖（外觀示意）</h1>
+      <p id="hint">拖曳旋轉、滾輪或雙指縮放，點擊部件看說明</p>
+    </header>
+
+    <aside id="card" class="surface collapsed" aria-live="polite">
+      <button id="card-head" type="button" aria-expanded="false" aria-controls="card-body">
+        <span id="card-name">部件說明</span>
+        <span id="card-toggle">展開</span>
+      </button>
+      <div id="card-body">
+        <div id="card-code"></div>
+        <p id="card-text">點擊艦上任一部件，這裡會顯示名稱與外觀機能。全艦共分 9 個子系統。</p>
+      </div>
+    </aside>
+
+    <section id="controls" class="surface" aria-label="分解與視角控制">
+      <div id="slider-row">
+        <label for="explode">分解程度</label>
+        <input id="explode" type="range" min="0" max="100" step="1" value="0" aria-label="分解程度" />
+        <output id="explode-value" for="explode">0%</output>
+      </div>
+      <button id="toggle" type="button">一鍵分解</button>
+      <div id="presets" role="group" aria-label="視角">
+        <button type="button" data-preset="iso">全艦斜視</button>
+        <button type="button" data-preset="side">側視</button>
+        <button type="button" data-preset="top">俯視</button>
+        <button type="button" data-preset="bow">艦艏</button>
+        <button type="button" data-preset="stern">艦艉分解</button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/kangding.js"></script>
+  </body>
+</html>
