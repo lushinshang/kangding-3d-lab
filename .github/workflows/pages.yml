@@ -42,7 +42,10 @@ jobs:
 
       - name: Copy guide HTML and screenshots
         run: |
-          cp docker-3d-lab-guide.html docker-3d-lab/workspace/dist/guide.html
+          # Pages 不會渲染 .md，發佈時把相對的 .md 連結改指向 GitHub（原始檔維持相對路徑供本機瀏覽）
+          sed -E "s#href=\"([^\":]+\.md)\"#href=\"https://github.com/${GITHUB_REPOSITORY}/blob/main/\1\"#g" docker-3d-lab-guide.html > docker-3d-lab/workspace/dist/guide.html
+          cp 3d-threejs-claude-notes.html docker-3d-lab/workspace/dist/
+          cp -r images docker-3d-lab/workspace/dist/images
           mkdir -p docker-3d-lab/workspace/dist/docker-3d-lab/workspace
           cp docker-3d-lab/workspace/*.png docker-3d-lab/workspace/dist/docker-3d-lab/workspace/
 
