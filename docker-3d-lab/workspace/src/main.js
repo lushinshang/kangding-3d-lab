@@ -50,7 +50,7 @@ let modelGroup = null;
 
 const loader = new GLTFLoader();
 loader.load(
-  '/test.glb',
+  `${import.meta.env.BASE_URL}test.glb`,
   (gltf) => {
     modelGroup = gltf.scene;
     scene.add(modelGroup);

@@ -524,7 +524,7 @@ window.__kangdingBoxes = () => movers.map(({ code, node }) => {
   return { code, node: node.name, min: box.min.toArray(), max: box.max.toArray() };
 });
 
-new GLTFLoader().load('/kangding.glb', (gltf) => {
+new GLTFLoader().load(`${import.meta.env.BASE_URL}kangding.glb`, (gltf) => {
   setupModel(gltf.scene);
   applyExplode(0);
   choosePreset('iso');
