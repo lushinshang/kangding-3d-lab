@@ -33,7 +33,8 @@ jobs:
 
       - name: Install dependencies
         working-directory: docker-3d-lab/workspace
-        run: npm ci --no-audit --no-fund
+        # package-lock.json 產自 arm64 Docker 容器；x64 runner 需重新解析 optional dependencies（如 @rollup/rollup-linux-x64-gnu）
+        run: rm -f package-lock.json && npm install --no-audit --no-fund
 
       - name: Build 3D site with relative paths
         working-directory: docker-3d-lab/workspace
