@@ -20,6 +20,8 @@
 **線上版（GitHub Pages，免安裝）**：
 
 - 康定級 V3.1 展示：<https://lushinshang.github.io/kangding-3d-lab/kangding_v2.html>
+- 康定級 V1（9 部件對照組）：<https://lushinshang.github.io/kangding-3d-lab/kangding.html>
+- 最小測試場景（`test.glb`）：<https://lushinshang.github.io/kangding-3d-lab/>
 - 環境介紹與使用方式：<https://lushinshang.github.io/kangding-3d-lab/guide.html>
 
 推送到 `main` 後由 GitHub Actions 自動部署。
