@@ -1,4 +1,6 @@
-"""康定級飛彈巡防艦 V3.2（25 部件解剖圖，21 項裝備可二次拆解）。外觀示意，非精確 CAD。
+"""康定級飛彈巡防艦 V3.3（25 部件解剖圖，21 項裝備可二次拆解）。外觀示意，非精確 CAD。
+
+裝備位置依 POSITIONS.md；標「未查證」者為示意。
 
 建模座標 (f, s, z)：f = 艦艏方向、s = 左舷方向、z = 向上，水線 z=0。
 轉換為 Blender (x, y, z) = (s, -f, z)，匯出 Y-up 後艦艏朝 three.js +Z、左舷朝 +X。
@@ -36,12 +38,18 @@ EXPECTED_SUB = {
     "SonarAndUnderhull": ["Keel", "BilgeKeels", "Fins", "ShaftStruts"],
     "BowSonarDome": ["FrontDome", "RearBody", "Array", "Strut"],
     "TowedArraySonar": ["Drum", "Base", "Motor", "Winder", "SternDoor"],
-    "ForeMastAndRadars": ["Mast", "TopMast", "NavRadar"],
-    "AftMastAndSearchRadar": ["Mast", "SideAntennas"],
-    "AftMastArtisan": ["Mast", "SideAntennas"],
-    "FireControlAndEO": ["CastorBasePort", "CastorDishPort", "CastorBaseStbd", "CastorDishStbd",
-                         "EoTrackerPort", "EoTrackerStbd"],
-    "Funnel": ["Shell", "Suppressor", "Uptakes"],
+    "ForeMastAndRadars": ["Mast", "NavRadar"],
+    "AftMastAndSearchRadar": ["Mast", "TopMast", "SideAntennas"],
+    "AftMastArtisan": ["Mast", "TopMast", "SideAntennas"],
+    "FireControlAndEO": ["Fore", "Aft"],
+    "FireControlAndEO_Fore": ["CastorBase", "CastorDish", "EoTracker"],
+    "FireControlAndEO_Aft": ["CastorBase", "CastorDish"],
+    "Funnel": ["Fore", "Aft"],
+    "Funnel_Fore": ["Shell", "Suppressor", "Uptakes"],
+    "Funnel_Aft": ["Shell", "Uptakes"],
+    "EWSysAndSatcom": ["Port", "Stbd", "Satcom"],
+    "EWSysAndSatcom_Satcom": ["Radome", "Pedestal"],
+    "HangarAndHelideck": ["body", "NavRadar"],
     "AirDefenseLauncher": ["Ring", "Cabin", "Arms", "MissilesPort", "MissilesStbd"],
     "HuaYangVLS": ["Hatches", "Frame", "Plenum", "Cells"],
 }
@@ -50,7 +58,7 @@ for _pair, _subs in {
     "Bofors40mmGuns": ["Shield", "Barrel", "Body", "Magazine", "Mount"],
     "TorpedoTubes": ["TubeOuter", "TubeInner", "TubeTop", "Mount"],
     "DecoyLaunchers": ["Boxes", "Trunnion", "Turntable"],
-    "EWSysAndSatcom": ["Radome", "Pedestal", "Jammer", "EsmAntenna"],
+    "EWSysAndSatcom": ["Jammer", "EsmAntenna"],
     "RHIBBoats": ["Hull", "Tubes", "Console", "Outboard", "Davit"],
 }.items():
     EXPECTED_SUB.update({f"{_pair}_{_side}": _subs for _side in ("Port", "Stbd")})
@@ -328,21 +336,24 @@ def simple_group(name, part):
     part.build(f"{name}_body", make_root(name, c), c)
 
 
-def paired_group(name, make):
-    """左右成對部件：頂級 Empty 下掛 _Port／_Stbd，各自再掛可拆解的子節點。"""
-    sides = {"Port": make(1), "Stbd": make(-1)}  # make 回傳 {後綴: Part}
+def nested_group(name, groups):
+    """頂級 Empty 下掛多個可分別位移的組 {name}_{組}，各自再掛可拆解的子節點。"""
     whole = Part()
-    whole.verts = [v for parts in sides.values() for p in parts.values() for v in p.verts]
+    whole.verts = [v for parts in groups.values() for p in parts.values() for v in p.verts]
     root = make_root(name, whole.bounds_center())
-    for k, parts in sides.items():
+    for k, parts in groups.items():
         split_group(f"{name}_{k}", parts, root)
+
+
+def paired_group(name, make):
+    """左右成對部件：_Port／_Stbd 兩組。make 回傳 {後綴: Part}。"""
+    nested_group(name, {"Port": make(1), "Stbd": make(-1)})
 
 
 # ---------------------------------------------------------------- 船殼線型
 STATIONS = 120
 POCKET_S = 0.34           # 舷側凹艙內壁位置
 RHIB_K = (52, 62)         # 小艇凹艙站位（每站 0.1）
-TORP_K = (35, 42)         # 魚雷艙站位
 
 
 def sheer(t):
@@ -415,7 +426,7 @@ def build_hull():
 
     lo, hi = KNUCKLE + 1, KNUCKLE + 2
     open_strip = {lo: 1, m - 1 - hi: -1}  # 環上屬於「可開口列板」的索引 → 舷別
-    pockets = (RHIB_K, TORP_K)
+    pockets = (RHIB_K,)
     for k in range(n):
         for i in range(m):
             if i in open_strip and any(a <= k < b for a, b in pockets):
@@ -465,10 +476,6 @@ def build_hull():
             patch(sgn, t0 - w, t1 + w, V_HI, V_HI + 0.06, "UpperGrey", 0.012, seg)
             patch(sgn, t0 - w, t0, V_LO, V_HI, "UpperGrey", 0.012)
             patch(sgn, t1, t1 + w, V_LO, V_HI, "UpperGrey", 0.012)
-        t1 = TORP_K[1] / n
-        patch(sgn, t1 + 0.004, t1 + 0.052, V_LO, V_HI, "UpperGrey", 0.014, 5)
-        for i in range(3):
-            patch(sgn, t1 + 0.012 + i * 0.013, t1 + 0.0145 + i * 0.013, 0.2, 0.8, "HullGrey", 0.021)
         # 舷窗與排水口
         for t in (0.60, 0.625, 0.65, 0.675):
             c = side_surf(t, 0.55, 0.0, sgn)
@@ -929,7 +936,7 @@ def build_superstructure():
             for d in (0.04, 0.13):
                 part.cyl((f + d, sgn * 0.50, 1.255), (f + d + 0.01, sgn * 0.50, 1.255), 0.049, "GunMetal", n=18)
                 part.box((f + d, sgn * 0.50, 1.205), (0.02, 0.10, 0.03), "UpperGrey")
-    # 後段主體（煙囪與後桅基座）
+    # 後段主體（後桅基座）
     aft = part.prism((-2.28, -1.08, 0.6, 0.715, 0.715), (-2.28, -1.15, 1.18, 0.62, 0.62), "HullGrey")
     part.prism((-2.26, -1.18, 1.17, 0.60, 0.60), (-2.26, -1.18, 1.195, 0.60, 0.60), "DeckGrey", bevel=0)
     for side in ("port", "stbd"):
@@ -939,15 +946,24 @@ def build_superstructure():
         part.panel(aft[side], 0.02, 0.98, 0.90, 0.93, "UpperGrey", off=0.010)
     part.door(aft["fwd"], 0.45, 0.55, 0.08, 0.60)
     # 屋頂通風筒與設備箱
-    part.box((0.42, 0, 1.235), (0.20, 0.26, 0.09), "UpperGrey")
+    for sgn in (1, -1):  # 前桅旁的小型圓罩（用途無文字資料）
+        part.cyl((0.46, sgn * 0.42, 1.195), (0.46, sgn * 0.42, 1.27), 0.045, "UpperGrey", r1=0.035, n=16)
+        part.ball((0.46, sgn * 0.42, 1.325), 0.070, "RadomeWhite", n=24, m=12)
     part.box((-1.90, 0.37, 1.225), (0.12, 0.10, 0.06), "UpperGrey")
     part.box((-1.90, -0.37, 1.225), (0.12, 0.10, 0.06), "UpperGrey")
     simple_group("BridgeAndSuperstructure", part)
 
 
 # ---------------------------------------------------------------- 桅桿
+def nav_radar(part, f, s, z, h):
+    """Racal Decca 20V90 導航雷達；h 為立柱高度。"""
+    part.cyl((f, s, z), (f, s, z + h), 0.016, "UpperGrey", n=12)
+    part.cyl((f, s, z + h), (f, s, z + h + 0.05), 0.030, "UpperGrey", n=14)
+    part.box((f, s, z + h + 0.07), (0.042, 0.28, 0.038), "RadomeWhite")
+
+
 def build_fore_mast():
-    part, topmast, nav = Part(), Part(), Part()
+    part, nav = Part(), Part()
     fm = part.prism((0.80, 1.45, 1.535, 0.25, 0.22), (0.80, 1.08, 2.36, 0.10, 0.09), "HullGrey")
     for side in ("port", "stbd"):
         part.door(fm[side], 0.42, 0.62, 0.03, 0.27)
@@ -973,90 +989,84 @@ def build_fore_mast():
     dish.box(horn, (0.07, 0.17, 0.075), "RadomeWhite")
     # 敵我識別天線條
     dish.box((1.11, 0, 2.965), (0.035, 0.50, 0.03), "RadomeWhite")
-    # 頂桅、橫桁、ESM 與敵我識別環
-    topmast.prism((0.68, 0.82, 2.39, 0.045, 0.045), (0.66, 0.71, 2.92, 0.018, 0.018), "HullGrey", bevel=0.003)
-    for z, half in ((2.70, 0.33), (2.84, 0.20)):
-        topmast.box((0.70, 0, z), (0.022, half * 2, 0.018), "UpperGrey", bevel=0)
-        for sgn in (1, -1):
-            topmast.cyl((0.70, sgn * half, z - 0.04), (0.70, sgn * half, z + 0.11), 0.013, "RadomeWhite", n=12)
-            topmast.cyl((0.70, sgn * half * 0.55, z), (0.70, sgn * half * 0.55, z + 0.08), 0.006, "GunMetal", n=8)
-            topmast.cyl((0.69, 0, z - 0.09), (0.70, sgn * half * 0.8, z), 0.005, "UpperGrey", n=6)
-    topmast.revolve((0.685, 0, 2.92), (0, 0, 0.09), [(0, 0.03), (0.2, 0.052), (0.8, 0.052), (1, 0.03)], "RadomeWhite", n=20)
-    topmast.cyl((0.685, 0, 3.0), (0.675, 0, 3.26), 0.007, "UpperGrey", r1=0.003, n=8)
-    # 桅桿中段航海雷達平台
-    for z, f, w in ((2.02, 1.32, 0.40), (1.80, 1.42, 0.30)):
-        nav.box((f - 0.03, 0, z - 0.015), (0.24, 0.14, 0.03), "UpperGrey")
-        nav.cyl((f + 0.04, 0, z), (f + 0.04, 0, z + 0.06), 0.030, "UpperGrey", n=14)
-        nav.box((f + 0.04, 0, z + 0.08), (0.045, w, 0.042), "RadomeWhite")
+    # 艦橋頂的 20V90 導航雷達：立柱與棒狀天線
+    nav_radar(nav, 1.50, 0.30, 1.538, 0.24)
     for sgn in (1, -1):  # 鞭狀天線
-        part.cyl((0.31, sgn * 0.20, 1.195), (0.25, sgn * 0.22, 2.0), 0.007, "UpperGrey", r1=0.003, n=6)
-    root = split_group("ForeMastAndRadars", {"Mast": part, "TopMast": topmast, "NavRadar": nav})
+        part.cyl((1.25, sgn * 0.33, 1.530), (1.22, sgn * 0.35, 2.25), 0.007, "UpperGrey", r1=0.003, n=6)
+    root = split_group("ForeMastAndRadars", {"Mast": part, "NavRadar": nav})
     dish.build("ForeMast_DRBV26D_Dish", root, Vector((0.98, 0, 2.53)))
 
 
+def castor(base, dish, f, s, z, d):
+    """Castor-2C 射控雷達；d=1 朝艦艏、-1 朝艦艉。z 為安裝面高度。"""
+    base.cyl((f, s, z), (f, s, z + 0.082), 0.080, "UpperGrey", r1=0.058, n=28)
+    base.cyl((f, s, z + 0.082), (f, s, z + 0.102), 0.066, "GunMetal", n=28)
+    for k in (1, -1):  # 俯仰叉架
+        base.box((f, s + k * 0.083, z + 0.172), (0.08, 0.018, 0.16), "UpperGrey")
+    dish.box((f - d * 0.01, s, z + 0.192), (0.13, 0.135, 0.105), "UpperGrey")
+    dish.revolve((f + d * 0.05, s, z + 0.202), (d * 0.085, 0, 0.012),
+                 [(0, 0.035), (0.35, 0.088), (1, 0.126), (0.92, 0.118), (0.5, 0.078), (0.3, 0.01)], "RadomeWhite", n=36)
+    dish.cyl((f + d * 0.07, s, z + 0.204), (f + d * 0.17, s, z + 0.217), 0.009, "GunMetal", n=8)
+    for k in range(3):  # 副反射鏡支桿
+        a = math.pi / 2 + k * math.tau / 3
+        dish.cyl((f + d * 0.125, s + math.cos(a) * 0.105, z + 0.212 + math.sin(a) * 0.105),
+                 (f + d * 0.17, s, z + 0.217), 0.0035, "GunMetal", n=5)
+    dish.cyl((f + d * 0.168, s, z + 0.217), (f + d * 0.176, s, z + 0.218), 0.026, "GunMetal", n=16)
+    dish.box((f + d * 0.02, s, z + 0.284), (0.10, 0.055, 0.045), "GunMetal")  # 輔助光學追蹤儀
+    dish.cyl((f + d * 0.07, s, z + 0.284), (f + d * 0.076, s, z + 0.284), 0.016, "Glass", n=14)
+
+
 def build_fire_control():
-    """Castor-2C 射控雷達 × 2 與光電指揮儀；並列於艦橋頂為示意位置。"""
-    parts = {}
-    for sgn in (1, -1):
-        s = sgn * 0.165
-        side = "Port" if sgn > 0 else "Stbd"
-        base = parts[f"CastorBase{side}"] = Part()
-        dish = parts[f"CastorDish{side}"] = Part()
-        base.cyl((1.86, s, 1.538), (1.86, s, 1.62), 0.080, "UpperGrey", r1=0.058, n=28)
-        base.cyl((1.86, s, 1.62), (1.86, s, 1.64), 0.066, "GunMetal", n=28)
-        for k in (1, -1):  # 俯仰叉架
-            base.box((1.86, s + k * 0.083, 1.71), (0.08, 0.018, 0.16), "UpperGrey")
-        dish.box((1.85, s, 1.73), (0.13, 0.135, 0.105), "UpperGrey")
-        dish.revolve((1.91, s, 1.74), (0.085, 0, 0.012),
-                     [(0, 0.035), (0.35, 0.088), (1, 0.126), (0.92, 0.118), (0.5, 0.078), (0.3, 0.01)], "RadomeWhite", n=36)
-        dish.cyl((1.93, s, 1.742), (2.03, s, 1.755), 0.009, "GunMetal", n=8)
-        for k in range(3):  # 副反射鏡支桿
-            a = math.pi / 2 + k * math.tau / 3
-            dish.cyl((1.985, s + math.cos(a) * 0.105, 1.75 + math.sin(a) * 0.105), (2.03, s, 1.755), 0.0035, "GunMetal", n=5)
-        dish.cyl((2.028, s, 1.755), (2.036, s, 1.756), 0.026, "GunMetal", n=16)
-        dish.box((1.88, s, 1.822), (0.10, 0.055, 0.045), "GunMetal")  # 電視攝影機
-        dish.cyl((1.93, s, 1.822), (1.936, s, 1.822), 0.016, "Glass", n=14)
-    # 光電追蹤／指揮儀：旋轉座、叉架與多窗口感測頭
-    for sgn in (1, -1):
-        s = sgn * 0.33
-        part = parts["EoTracker" + ("Port" if sgn > 0 else "Stbd")] = Part()
-        part.cyl((1.56, s, 1.538), (1.56, s, 1.60), 0.040, "UpperGrey", r1=0.032, n=18)
-        part.cyl((1.56, s, 1.60), (1.56, s, 1.615), 0.044, "GunMetal", n=18)
-        for k in (1, -1):
-            part.box((1.56, s + k * 0.052, 1.655), (0.04, 0.012, 0.09), "UpperGrey")
-        part.ball((1.56, s, 1.668), 0.046, "HullGrey", n=22, m=10)
-        part.box((1.585, s, 1.668), (0.05, 0.066, 0.060), "UpperGrey")
-        part.cyl((1.605, s - 0.014, 1.674), (1.615, s - 0.014, 1.674), 0.016, "Glass", n=14)
-        part.cyl((1.605, s + 0.018, 1.680), (1.615, s + 0.018, 1.680), 0.010, "Glass", n=12)
-        part.cyl((1.605, s + 0.016, 1.655), (1.615, s + 0.016, 1.655), 0.008, "SignalOrange", n=10)
-    split_group("FireControlAndEO", parts)
+    """Castor-2C 前後各一，Najir Mk 2 一具（位置見 POSITIONS.md）。"""
+    base, dish, part, base_aft, dish_aft = (Part() for _ in range(5))
+    # 前座：艦橋頂的方形基座，在前桅前方
+    base.prism((1.56, 1.84, 1.535, 0.13, 0.12), (1.60, 1.80, 1.70, 0.095, 0.09), "HullGrey")
+    castor(base, dish, 1.70, 0, 1.70, 1)
+    # 後座：後桅後側的下層平台，平台屬於桅桿
+    castor(base_aft, dish_aft, AFT_CASTOR_F, 0, AFT_CASTOR_Z, -1)
+    # Najir Mk 2 光電射控儀：旋轉座、叉架與多窗口感測頭
+    f, s = 2.02, 0.0
+    part.cyl((f, s, 1.538), (f, s, 1.60), 0.052, "UpperGrey", r1=0.040, n=18)
+    part.cyl((f, s, 1.60), (f, s, 1.615), 0.054, "GunMetal", n=18)
+    for k in (1, -1):
+        part.box((f, s + k * 0.064, 1.665), (0.05, 0.014, 0.11), "UpperGrey")
+        part.cyl((f - 0.05, s + k * 0.092, 1.685), (f + 0.06, s + k * 0.092, 1.685), 0.021, "GunMetal", n=14)
+        part.cyl((f + 0.06, s + k * 0.092, 1.685), (f + 0.066, s + k * 0.092, 1.685), 0.017, "Glass", n=14)
+    part.ball((f, s, 1.68), 0.056, "HullGrey", n=22, m=10)
+    part.box((f + 0.03, s, 1.68), (0.06, 0.080, 0.072), "UpperGrey")
+    part.cyl((f + 0.055, s - 0.016, 1.688), (f + 0.067, s - 0.016, 1.688), 0.018, "Glass", n=14)
+    part.cyl((f + 0.055, s + 0.022, 1.694), (f + 0.067, s + 0.022, 1.694), 0.011, "Glass", n=12)
+    nested_group("FireControlAndEO", {"Fore": {"CastorBase": base, "CastorDish": dish, "EoTracker": part},
+                                      "Aft": {"CastorBase": base_aft, "CastorDish": dish_aft}})
 
 
 def build_ew_satcom():
+    """CS/SLQ-6 在後桅：干擾天線在下段兩側平台，偵測天線在頂部兩側；大型圓罩在機庫頂。"""
     def make(sgn):
-        radome, pedestal, p, esm = (Part() for _ in range(4))
-        # 白色球型衛星通訊罩
-        pedestal.cyl((0.46, sgn * 0.40, 1.195), (0.46, sgn * 0.40, 1.31), 0.085, "UpperGrey", r1=0.06, n=20)
-        radome.ball((0.46, sgn * 0.40, 1.42), 0.135, "RadomeWhite", n=32, m=16)
-        radome.cyl((0.46, sgn * 0.40, 1.405), (0.46, sgn * 0.40, 1.414), 0.1365, "UpperGrey", n=32)
-        # CS/SLQ-6：桅側托架、干擾機箱（斜向天線面）與偵測天線筒
-        p.box((0.96, sgn * 0.215, 1.965), (0.13, 0.17, 0.022), "UpperGrey")
-        p.cyl((0.96, sgn * 0.13, 1.86), (0.96, sgn * 0.27, 1.955), 0.010, "UpperGrey", n=8)
+        p, esm = Part(), Part()
+        p.box((-1.34, sgn * 0.255, 1.44), (0.17, 0.25, 0.025), "UpperGrey")
+        p.cyl((-1.34, sgn * 0.17, 1.33), (-1.34, sgn * 0.34, 1.43), 0.010, "UpperGrey", n=8)
         el = math.radians(12) * sgn
         out = Vector((0, math.cos(el), math.sin(el))) * sgn
-        c = Vector((0.96, sgn * 0.235, 2.045))
-        p.box(c, (0.14, 0.10, 0.13), "HullGrey", pitch=el, axis="f")
-        p.box(c + out * 0.052, (0.115, 0.006, 0.105), "Recess", pitch=el, axis="f", bevel=0)
-        for i in (-1, 0, 1):
-            for k in (-1, 1):
-                p.box(c + out * 0.057 + Vector((i * 0.036, 0, k * 0.025)), (0.026, 0.008, 0.038), "RadomeWhite",
-                      pitch=el, axis="f", bevel=0)
-        esm.cyl((0.96, sgn * 0.225, 2.10), (0.96, sgn * 0.225, 2.13), 0.030, "GunMetal", n=16)
-        esm.cyl((0.96, sgn * 0.225, 2.13), (0.96, sgn * 0.225, 2.22), 0.036, "RadomeWhite", n=20)
-        esm.cyl((0.96, sgn * 0.225, 2.172), (0.96, sgn * 0.225, 2.178), 0.0375, "UpperGrey", n=20)
-        esm.cyl((0.96, sgn * 0.225, 2.22), (0.96, sgn * 0.225, 2.245), 0.022, "RadomeWhite", r1=0.008, n=14)
-        return {"Radome": radome, "Pedestal": pedestal, "Jammer": p, "EsmAntenna": esm}
-    paired_group("EWSysAndSatcom", make)
+        c = Vector((-1.34, sgn * 0.315, 1.53))
+        p.box(c, (0.15, 0.10, 0.14), "HullGrey", pitch=el, axis="f", bevel=0.02)
+        for i in (-1, 1):  # 左右兩片天線罩
+            p.box(c + out * 0.052 + Vector((i * 0.037, 0, 0)), (0.066, 0.03, 0.118), "RadomeWhite", pitch=el, axis="f", bevel=0.01)
+        # 弧形偵測天線：朝舷外的半環
+        def ring(z, r0, r1):
+            angs = [math.radians(-85 + 170 * k / 12) for k in range(13)]
+            arc = lambda r, seq: [Vector((-1.24 + math.sin(a) * r, sgn * (0.20 + math.cos(a) * r), z)) for a in seq]
+            return arc(r1, angs) + arc(r0, angs[::-1])
+        esm.loft([ring(ESM_Z, 0.055, 0.110), ring(ESM_Z + 0.085, 0.055, 0.110)], "HullGrey")
+        esm.loft([ring(ESM_Z + 0.025, 0.100, 0.113), ring(ESM_Z + 0.060, 0.100, 0.113)], "Recess")
+        return {"Jammer": p, "EsmAntenna": esm}
+    radome, pedestal = Part(), Part()
+    f, s = -2.46, -0.22
+    pedestal.cyl((f, s, 1.355), (f, s, 1.43), 0.085, "UpperGrey", r1=0.065, n=20)
+    radome.cyl((f, s, 1.43), (f, s, 1.52), 0.105, "RadomeWhite", r1=0.120, n=32)
+    radome.ball((f, s, 1.52), 0.120, "RadomeWhite", n=32, m=12, zmin=0.0)
+    nested_group("EWSysAndSatcom", {"Port": make(1), "Stbd": make(-1),
+                                    "Satcom": {"Radome": radome, "Pedestal": pedestal}})
 
 
 def curved_dish(part, c, width, height, depth, rows, cols, solid=None):
@@ -1087,54 +1097,67 @@ def curved_dish(part, c, width, height, depth, rows, cols, solid=None):
     part.wire([pt(lerp(-1, 1, k / n), 0, 0.022) for k in range(n + 1)], 0.008, "UpperGrey")
 
 
-def build_aft_mast():
-    part, side_antennas = Part(), Part()
-    am = part.prism((-1.52, -1.17, 1.19, 0.22, 0.20), (-1.50, -1.30, 1.98, 0.10, 0.09), "HullGrey")
+AFT_CASTOR_F, AFT_CASTOR_Z = -1.78, 1.62   # 後座射控雷達的安裝點
+AFT_RADAR_F, AFT_RADAR_Z = -1.76, 2.20     # 搜索雷達旋轉軸與安裝面
+ESM_Z = 2.68                               # 頂部橫臂頂面
+
+
+def aft_mast_parts():
+    """兩種後桅共用的桅體、頂桅與桅側天線。上段塗黑，與排煙段一體。"""
+    part, topmast, side_antennas = Part(), Part(), Part()
+    am = part.prism((-1.62, -1.17, 1.19, 0.22, 0.20), (-1.50, -1.17, 1.90, 0.14, 0.13), "HullGrey")
     for side in ("port", "stbd"):
-        part.door(am[side], 0.36, 0.64, 0.03, 0.30)
-        part.louver(am[side], 0.28, 0.72, 0.44, 0.66, 4)
-    part.prism((-1.58, -1.22, 1.97, 0.17, 0.17), (-1.60, -1.20, 2.01, 0.20, 0.20), "UpperGrey", bevel=0.004)
-    part.rail([(-1.20, 0.18, 2.01), (-1.58, 0.18, 2.01), (-1.58, -0.18, 2.01), (-1.20, -0.18, 2.01)], h=0.06, step=0.12)
-    # Triton-G（海神）中程雷達：固定基座留在桅桿，天線組拆出獨立旋轉子節點
-    part.cyl((-1.45, 0, 2.01), (-1.45, 0, 2.13), 0.055, "UpperGrey", r1=0.04)
-    dish = Part()
-    dish.box((-1.465, 0, 2.18), (0.12, 0.10, 0.11), "UpperGrey")
-    curved_dish(dish, Vector((-1.38, 0, 2.23)), 0.54, 0.17, 0.06, 5, 9, solid="RadomeWhite")
-    dish.cyl((-1.45, 0, 2.132), (-1.20, 0, 2.185), 0.007, "UpperGrey", n=8)
-    dish.box((-1.20, 0, 2.20), (0.035, 0.07, 0.035), "GunMetal")
-    # 桅側天線與鞭狀天線
+        part.door(am[side], 0.36, 0.64, 0.03, 0.27)
+    # 後側下層平台（射控雷達）與上層懸臂（搜索雷達）
+    part.prism((-1.80, -1.50, 1.47, 0.10, 0.13), (-1.90, -1.48, 1.58, 0.15, 0.15), "HullGrey")
+    part.prism((-1.90, -1.48, 1.58, 0.15, 0.15), (-1.90, -1.48, AFT_CASTOR_Z, 0.15, 0.15), "UpperGrey", bevel=0.004)
+    part.prism((-1.44, -1.18, 1.89, 0.11, 0.10), (-1.34, -1.20, 2.63, 0.055, 0.05), "BootBlack")
+    part.prism((-1.62, -1.34, 2.09, 0.06, 0.07), (-1.87, -1.34, AFT_RADAR_Z, 0.11, 0.09), "BootBlack")
+    # 頂部橫臂、頂桅與小橫桁
+    topmast.prism((-1.33, -1.17, 2.62, 0.12, 0.12), (-1.36, -1.13, ESM_Z, 0.30, 0.30), "UpperGrey", bevel=0.004)
+    topmast.cyl((-1.25, 0, ESM_Z), (-1.25, 0, 3.24), 0.022, "HullGrey", r1=0.012, n=14)
+    topmast.revolve((-1.25, 0, 3.24), (0, 0, 0.07), [(0, 0.02), (0.2, 0.032), (0.8, 0.032), (1, 0.02)], "RadomeWhite", n=20)
+    topmast.box((-1.25, 0, 2.95), (0.018, 0.26, 0.016), "UpperGrey", bevel=0)
     for sgn in (1, -1):
-        side_antennas.box((-1.41, sgn * 0.19, 1.74), (0.08, 0.10, 0.022), "UpperGrey")
-        side_antennas.cyl((-1.41, sgn * 0.215, 1.75), (-1.41, sgn * 0.215, 1.85), 0.028, "RadomeWhite", n=14)
-        side_antennas.cyl((-1.55, sgn * 0.30, 1.195), (-1.60, sgn * 0.33, 2.02), 0.007, "UpperGrey", r1=0.003, n=6)
-    root = split_group("AftMastAndSearchRadar", {"Mast": part, "SideAntennas": side_antennas})
-    dish.build("AftMast_TritonG_Dish", root, Vector((-1.45, 0, 2.13)))
+        topmast.cyl((-1.25, sgn * 0.12, 2.92), (-1.25, sgn * 0.12, 3.04), 0.011, "RadomeWhite", n=12)
+        topmast.cyl((-1.15, sgn * 0.07, ESM_Z), (-1.15, sgn * 0.07, 2.88), 0.005, "GunMetal", n=8)
+        # 桅側橫桁與鞭狀天線
+        side_antennas.cyl((-1.24, sgn * 0.06, 2.24), (-1.24, sgn * 0.36, 2.28), 0.009, "UpperGrey", n=8)
+        side_antennas.cyl((-1.24, sgn * 0.36, 2.19), (-1.24, sgn * 0.36, 2.39), 0.009, "GunMetal", n=8)
+        side_antennas.box((-1.30, sgn * 0.19, 1.74), (0.08, 0.10, 0.022), "UpperGrey")
+        side_antennas.cyl((-1.30, sgn * 0.215, 1.75), (-1.30, sgn * 0.215, 1.85), 0.028, "RadomeWhite", n=14)
+        side_antennas.cyl((-1.60, sgn * 0.34, 1.195), (-1.64, sgn * 0.37, 2.02), 0.007, "UpperGrey", r1=0.003, n=6)
+    return {"Mast": part, "TopMast": topmast, "SideAntennas": side_antennas}
+
+
+def build_aft_mast():
+    parts = aft_mast_parts()
+    f, z = AFT_RADAR_F, AFT_RADAR_Z
+    # Triton-G（海神）中程雷達：固定基座留在桅桿，天線組拆出獨立旋轉子節點
+    parts["Mast"].cyl((f, 0, z), (f, 0, z + 0.08), 0.055, "UpperGrey", r1=0.04)
+    dish = Part()
+    dish.box((f - 0.015, 0, z + 0.13), (0.12, 0.10, 0.11), "UpperGrey")
+    curved_dish(dish, Vector((f + 0.07, 0, z + 0.18)), 0.54, 0.17, 0.06, 5, 9, solid="RadomeWhite")
+    dish.cyl((f, 0, z + 0.082), (f + 0.25, 0, z + 0.135), 0.007, "UpperGrey", n=8)
+    dish.box((f + 0.25, 0, z + 0.15), (0.035, 0.07, 0.035), "GunMetal")
+    root = split_group("AftMastAndSearchRadar", parts)
+    dish.build("AftMast_TritonG_Dish", root, Vector((f, 0, z + 0.08)))
 
 
 def build_aft_mast_artisan():
-    part, side_antennas = Part(), Part()
-    am = part.prism((-1.52, -1.17, 1.19, 0.22, 0.20), (-1.50, -1.30, 1.98, 0.10, 0.09), "HullGrey")
-    for side in ("port", "stbd"):
-        part.door(am[side], 0.36, 0.64, 0.03, 0.30)
-        part.louver(am[side], 0.28, 0.72, 0.44, 0.66, 4)
-    part.prism((-1.58, -1.22, 1.97, 0.17, 0.17), (-1.60, -1.20, 2.01, 0.20, 0.20), "UpperGrey", bevel=0.004)
-    part.rail([(-1.20, 0.18, 2.01), (-1.58, 0.18, 2.01), (-1.58, -0.18, 2.01), (-1.20, -0.18, 2.01)], h=0.06, step=0.12)
+    parts = aft_mast_parts()
+    f, z = AFT_RADAR_F, AFT_RADAR_Z
     # BAE Systems Type 997 Artisan 3D 雷達：固定底座留在桅桿，陣列天線拆出獨立旋轉子節點
-    part.cyl((-1.43, 0, 2.01), (-1.43, 0, 2.15), 0.065, "UpperGrey", r1=0.055, n=20)
+    parts["Mast"].cyl((f, 0, z), (f, 0, z + 0.06), 0.065, "UpperGrey", r1=0.055, n=20)
     dish = Part()
-    dish.box((-1.43, 0, 2.19), (0.14, 0.18, 0.10), "GunMetal", bevel=0.008)
+    dish.box((f, 0, z + 0.10), (0.14, 0.18, 0.08), "GunMetal", bevel=0.008)
     tilt = math.radians(-16)
-    dish.box((-1.37, 0, 2.34), (0.09, 0.56, 0.28), "HullGrey", pitch=tilt, bevel=0.012)
-    dish.box((-1.32, 0, 2.35), (0.025, 0.50, 0.22), "RadomeWhite", pitch=tilt, bevel=0.005)
+    dish.box((f + 0.03, 0, z + 0.25), (0.09, 0.56, 0.28), "HullGrey", pitch=tilt, bevel=0.012)
+    dish.box((f + 0.08, 0, z + 0.26), (0.025, 0.50, 0.22), "RadomeWhite", pitch=tilt, bevel=0.005)
     # 陣列面下方 IFF 敵我識別條狀天線
-    dish.box((-1.33, 0, 2.21), (0.03, 0.36, 0.035), "GunMetal", pitch=tilt, bevel=0.003)
-    # 桅側天線與鞭狀天線（與原裝後桅一致）
-    for sgn in (1, -1):
-        side_antennas.box((-1.41, sgn * 0.19, 1.74), (0.08, 0.10, 0.022), "UpperGrey")
-        side_antennas.cyl((-1.41, sgn * 0.215, 1.75), (-1.41, sgn * 0.215, 1.85), 0.028, "RadomeWhite", n=14)
-        side_antennas.cyl((-1.55, sgn * 0.30, 1.195), (-1.60, sgn * 0.33, 2.02), 0.007, "UpperGrey", r1=0.003, n=6)
-    root = split_group("AftMastArtisan", {"Mast": part, "SideAntennas": side_antennas})
-    dish.build("AftMast_Artisan_Dish", root, Vector((-1.43, 0, 2.15)))
+    dish.box((f + 0.07, 0, z + 0.12), (0.03, 0.36, 0.035), "GunMetal", pitch=tilt, bevel=0.003)
+    root = split_group("AftMastArtisan", parts)
+    dish.build("AftMast_Artisan_Dish", root, Vector((f, 0, z + 0.06)))
 
 
 def build_huayang_vls():
@@ -1170,34 +1193,43 @@ def build_huayang_vls():
 
 
 def build_funnel():
-    shell, suppressor, uptakes = Part(), Part(), Part()
-    low, high = (-2.16, -1.64, 1.19, 0.27, 0.25), (-2.20, -1.80, 1.68, 0.19, 0.17)
-    body = Part().prism(low, high, "HullGrey")  # 只取四個側面供貼附面板
+    """沒有獨立煙囪：前段接在前桅後側，後段包在後桅上段，兩處排煙口塗黑。"""
+    shell, suppressor, uptakes, shell_aft, uptakes_aft = (Part() for _ in range(5))
 
     def ring(d, t=0.0):
         fa, ff, z, wa, wf = d
         return [Vector(q) for q in ((fa + t, t - wa, z), (ff - t, t - wf, z), (ff - t, wf - t, z), (fa + t, wa - t, z))]
-    # 外殼：中空薄殼（內壁 → 外壁），底部開口
-    shell.loft([ring((*high[:2], high[2] - 0.012, *high[3:]), 0.014), ring(low, 0.014), ring(low), ring(high)],
-               "HullGrey", bevel=0.004)
-    suppressor.prism((-2.21, -1.78, 1.67, 0.20, 0.18), (-2.225, -1.82, 1.735, 0.18, 0.16), "Recess", bevel=0.006)
+
+    def hollow(part, low, high, mat, t=0.014):  # 中空薄殼（內壁 → 外壁），底部開口
+        part.loft([ring((*high[:2], high[2] - 0.012, *high[3:]), t), ring(low, t), ring(low), ring(high)], mat, bevel=0.004)
+    low, mid, high = (0.27, 0.82, 1.19, 0.26, 0.26), (0.25, 0.82, 1.60, 0.21, 0.21), (0.17, 0.82, 1.93, 0.19, 0.18)
+    hollow(shell, low, mid, "HullGrey")
+    body = Part().prism(low, mid, "HullGrey")  # 只取側面供貼附百葉
     for side in ("port", "stbd"):
-        shell.louver(body[side], 0.14, 0.86, 0.10, 0.50, 7)
-        # 紅外線抑制側排氣口：外罩、暗穴與導流片
-        suppressor.panel(body[side], 0.18, 0.82, 0.60, 0.90, "UpperGrey", off=0.030, bevel=0.006)
-        suppressor.panel(body[side], 0.23, 0.77, 0.65, 0.85, "Recess", off=0.033)
-        for i in range(5):
-            u = 0.27 + i * 0.105
-            suppressor.panel(body[side], u, u + 0.018, 0.65, 0.85, "GunMetal", off=0.040)
+        shell.louver(body[side], *((0.55, 0.92) if side == "port" else (0.08, 0.45)), 0.18, 0.72, 6)
     shell.louver(body["aft"], 0.2, 0.8, 0.25, 0.75, 6)
+    # 上段黑色排煙罩與側排氣口
+    hollow(suppressor, mid, high, "BootBlack")
+    hood = Part().prism(mid, high, "BootBlack")
+    for side in ("port", "stbd"):
+        suppressor.panel(hood[side], 0.20, 0.80, 0.30, 0.78, "Recess", off=0.012, bevel=0.004)
+        for i in range(5):
+            u = 0.25 + i * 0.115
+            suppressor.panel(hood[side], u, u + 0.03, 0.33, 0.75, "GunMetal", off=0.022)
     for s in (-0.085, 0.085):
-        for f in (-1.93, -2.10):
-            uptakes.revolve((f, s, 1.71), (-0.05, 0, 0.12), [(0, 0.060), (0.8, 0.054), (1, 0.058), (0.98, 0.046), (0.5, 0.044)],
+        for f in (0.36, 0.60):
+            uptakes.cyl((f, s, 1.24), (f, s, 1.88), 0.046, "EngineMetal", n=20)
+            uptakes.revolve((f, s, 1.87), (-0.05, 0, 0.12), [(0, 0.060), (0.8, 0.054), (1, 0.058), (0.98, 0.046), (0.5, 0.044)],
                             "GunMetal", n=22)
-            uptakes.cyl((f, s, 1.24), (f, s, 1.72), 0.046, "EngineMetal", n=20)  # 殼內排氣管段
             for z in (1.32, 1.58):
                 uptakes.cyl((f, s, z), (f, s, z + 0.014), 0.054, "GunMetal", n=20)
-    split_group("Funnel", {"Shell": shell, "Suppressor": suppressor, "Uptakes": uptakes})
+    # 後段：後桅上段外擴的黑色罩，兩支排氣管在桅心前方
+    hollow(shell_aft, (-1.53, -1.09, 1.85, 0.17, 0.16), (-1.49, -1.00, 2.08, 0.18, 0.17), "BootBlack")
+    for s in (-0.07, 0.07):
+        uptakes_aft.cyl((-1.10, s, 1.93), (-1.10, s, 2.09), 0.040, "EngineMetal", n=18)
+        uptakes_aft.cyl((-1.10, s, 2.09), (-1.10, s, 2.13), 0.044, "GunMetal", r1=0.040, n=18)
+    nested_group("Funnel", {"Fore": {"Shell": shell, "Suppressor": suppressor, "Uptakes": uptakes},
+                            "Aft": {"Shell": shell_aft, "Uptakes": uptakes_aft}})
 
 
 # ---------------------------------------------------------------- 武裝
@@ -1469,16 +1501,15 @@ def build_ciws():
 def build_torpedo():
     def make(sgn):
         mount, tubes = Part(), {k: Part() for k in ("TubeOuter", "TubeInner", "TubeTop")}
-        a, b = (LEVELS[TOP][0] + (LEVELS[TOP][1] - LEVELS[TOP][0]) * k / STATIONS for k in TORP_K)
-        f, s, z = (a + b) / 2, sgn * 0.60, 0.408
+        f, s, z = -3.99, sgn * 0.595, DECK_Z  # 機庫旁的飛行甲板角落，管口朝艉
         mount.box((f, s, z + 0.008), (0.36, 0.18, 0.016), "UpperGrey")
         mount.cyl((f, s, z + 0.012), (f, s, z + 0.034), 0.062, "GunMetal", n=24)
         r = 0.031
         for p, ds, dz in zip(tubes.values(), (0.034, -0.034, 0.0), (0.066, 0.066, 0.066 + 0.0595)):
-            q = Vector((f - 0.27, s + sgn * ds, z + dz))
-            p.revolve(q, (0.54, 0, 0), [(0, 0.022), (0.03, r + 0.003), (0.10, r + 0.003), (0.11, r), (0.88, r), (0.89, r + 0.003),
+            q = Vector((f + 0.27, s + sgn * ds, z + dz))
+            p.revolve(q, (-0.54, 0, 0), [(0, 0.022), (0.03, r + 0.003), (0.10, r + 0.003), (0.11, r), (0.88, r), (0.89, r + 0.003),
                                         (0.97, r + 0.003), (1.0, r), (0.99, 0.025), (0.95, 0.023)], "RadomeWhite", n=22)
-            p.revolve(q + Vector((0.50, 0, 0)), (0.035, 0, 0), [(0, 0.024), (0.6, 0.018), (1, 0.005)], "SignalOrange", n=16)
+            p.revolve(q - Vector((0.50, 0, 0)), (-0.035, 0, 0), [(0, 0.024), (0.6, 0.018), (1, 0.005)], "SignalOrange", n=16)
         for x in (-0.12, 0.10):  # 束帶
             mount.box((f + x, s, z + 0.066), (0.022, 0.138, 0.012), "GunMetal", bevel=0)
             for k in (1, -1):
@@ -1555,7 +1586,7 @@ PAD_F = -4.80  # H 圈圓心，同時是直升機主旋翼軸
 
 
 def build_hangar():
-    part = Part()
+    part, nav = Part(), Part()
     # 機庫本體：以側壁／屋頂／門楣圍出真實內凹空間
     def slab(ring0, ring1, mat="HullGrey", bevel=0.006):
         part.loft([ring0, ring1], mat, bevel)
@@ -1656,14 +1687,16 @@ def build_hangar():
         strip(f, 0, f + 0.09, 0, 0.026, "MarkYellow")
     for sgn in (1, -1):  # 斜向進場導引線
         strip(-5.80, sgn * 0.56, -5.36, sgn * 0.12, 0.022, "MarkYellow")
-        for i in range(8):  # 甲板邊燈
+        for i in range(6):  # 甲板邊燈（魚雷管之前）
             f = -5.80 + i * 0.26
             part.cyl((f, sgn * 0.622, DECK_Z), (f, sgn * 0.622, DECK_Z + 0.012), 0.012,
                      "LampGreen" if i % 2 else "LampAmber", n=10)
         for f in (cf - 0.30, cf + 0.30):  # 繫留孔
             for s in (0.32,):
                 part.cyl((f, sgn * s, DECK_Z), (f, sgn * s, DECK_Z + 0.003), 0.014, "GunMetal", n=12)
-    simple_group("HangarAndHelideck", part)
+    # 飛行甲板左側末端的 20V90，用於直升機進場管制
+    nav_radar(nav, -5.80, 0.46, DECK_Z, 0.14)
+    split_group("HangarAndHelideck", {"body": part, "NavRadar": nav})
 
 
 def build_helicopter():

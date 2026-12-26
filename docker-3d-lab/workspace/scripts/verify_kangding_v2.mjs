@@ -1,3 +1,4 @@
+import { checkPositions } from './check_positions.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -36,13 +37,14 @@ const GLB_PATH = '/workspace/public/kangding_v2.glb';
 const TEARDOWN_DIR = '/workspace/teardown';
 const TEARDOWN = {
   MainGun76mm: 7, CIWSPhalanx: 6, AntiShipMissiles: 4, HelicopterS70C: 5, DieselEnginesCODAD: 11,
-  PropulsionAndRudders: 6, SonarAndUnderhull: 4, BowSonarDome: 4, TowedArraySonar: 5, ForeMastAndRadars: 4,
-  AftMastAndSearchRadar: 3, AftMastArtisan: 3, FireControlAndEO: 6, EWSysAndSatcom: 4, Funnel: 3,
+  PropulsionAndRudders: 6, SonarAndUnderhull: 4, BowSonarDome: 4, TowedArraySonar: 5, ForeMastAndRadars: 3,
+  AftMastAndSearchRadar: 4, AftMastArtisan: 4, FireControlAndEO: 5, EWSysAndSatcom: 4, Funnel: 5,
   AirDefenseLauncher: 5, HuaYangVLS: 4, Bofors40mmGuns: 5, TorpedoTubes: 4, DecoyLaunchers: 3, RHIBBoats: 5,
 };
 const PAIRED = ['AntiShipMissiles', 'EWSysAndSatcom', 'Bofors40mmGuns', 'TorpedoTubes', 'DecoyLaunchers', 'RHIBBoats'];
 const MLU_ONLY = ['HuaYangVLS', 'AftMastArtisan'];
 const MIN_SUB_MOVE = 0.05;
+const positions = checkPositions(GLB_PATH);
 
 async function isServerUp() {
   try {
@@ -189,7 +191,7 @@ async function runTeardown(page, subNodes, { shots }) {
     }, [code, MLU_ONLY.includes(code) ? 'mlu' : 'legacy']);
     const paired = PAIRED.includes(code);
     const all = subNodes[code];
-    const labelled = paired ? all.filter((n) => n.includes('_Port_')) : all;
+    const labelled = paired ? all.filter((n) => !n.includes('_Stbd_')) : all;
     const moves = () => page.evaluate((names) => {
       const pos = window.__kangdingV2SubPositions();
       return names.map((n) => (pos[n] ? Math.hypot(...pos[n]) : null));
@@ -644,6 +646,7 @@ try {
   if (wakeCovered) failures.push(`航空特寫控制列壓到尾流：${wakeCovered} 個取樣點`);
   if (landscapeLayout.widthRatio < 0.5) failures.push(`手機橫屏艦體過小：寬度佔比 ${landscapeLayout.widthRatio}`);
   if (diff < 1) failures.push('組合態與分解態畫面幾乎相同');
+  for (const { item, ok, why } of positions) if (!ok) failures.push(`裝備位置不符（${item}）：${why}`);
   if (overlaps.length) failures.push(`分解態部件重疊：${overlaps.join(', ')}`);
 
   console.log(`KANGDING_V2_NODES(${nodes.length}/${EXPECTED.length}):`, JSON.stringify(nodes));
@@ -680,6 +683,7 @@ try {
   console.log('DECOY_STBD_VISIBILITY_AABB(僅供參考，鏤空前桅視為實心):', decoy.aabb.toFixed(2));
   for (const [mode, l] of Object.entries(portrait)) console.log(`LAYOUT_PORTRAIT_${mode.toUpperCase()}:`, JSON.stringify(l));
   console.log('MEAN_LUMA_DIFF:', diff.toFixed(2));
+  console.log(`POSITIONS(${positions.filter((p) => p.ok).length}/${positions.length}):`, positions.map((p) => p.item).join('、'));
   console.log('EXPLODED_UNITS:', boxes.length);
   console.log('EXPLODED_OVERLAPS:', overlaps.length);
   console.log('SCREENSHOTS_SAVED:', Object.values(SHOTS).join(', '), `${TEARDOWN_DIR}/*.jpg`);

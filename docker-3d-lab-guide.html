@@ -585,13 +585,13 @@ docker compose up -d</pre>
 
       <!-- 5. Verification -->
       <section class="guide-section" id="verify">
-        <h2><span class="sec-tag">05</span>建置與 V3.2 實測驗證結果</h2>
+        <h2><span class="sec-tag">05</span>建置與 V3.3 實測驗證結果</h2>
 
         <div class="callout-ok">
-          <p><strong>VERIFY_STATUS: PASS（康定級 V3.2）</strong> — <code>KANGDING_V2_NODES(25/25)</code>、<code>INTERACTIONS(40/40)</code>、<code>TEARDOWN(21/21)</code>、<code>EXPLODED_OVERLAPS: 0</code>（雙構型）、Meshopt <strong>1.35 MB</strong>（原 6.88 MB，縮小 80.4%）、<code>three-mesh-bvh</code> 單次射線查詢 <strong>0.14 ms</strong>、<code>CONSOLE_ERRORS: 0</code>、<code>NETWORK_ERRORS: 0</code>。</p>
+          <p><strong>VERIFY_STATUS: PASS（康定級 V3.3）</strong> — <code>KANGDING_V2_NODES(25/25)</code>、<code>INTERACTIONS(40/40)</code>、<code>TEARDOWN(21/21)</code>、<code>EXPLODED_OVERLAPS: 0</code>（雙構型）、Meshopt <strong>1.35 MB</strong>（原 6.78 MB，縮小 80.1%）、<code>three-mesh-bvh</code> 單次射線查詢 <strong>0.18 ms</strong>、<code>CONSOLE_ERRORS: 0</code>、<code>NETWORK_ERRORS: 0</code>。</p>
         </div>
 
-        <p>目前容器內可直接開啟三個獨立頁面：<code>http://localhost:5173/kangding_v2.html</code>（V3.2 全裝備拆解展示，整合 21 項裝備二次拆解與零件標名、雙構型、戶外 PMREM 仿真渲染、Meshopt＋BVH、選擇性剖面切片、3D 浮動標註、台灣海峽 God's Eye 動態航行與雙雷達／螺旋槳／直升機起飛／自動巡禮）、<code>http://localhost:5173/kangding.html</code>（V1 9 部件對照組）、<code>http://localhost:5173/</code>（基礎測試 <code>test.glb</code>）。驗證指令：<code>docker compose exec lab npm run verify:all</code>。</p>
+        <p>目前容器內可直接開啟三個獨立頁面：<code>http://localhost:5173/kangding_v2.html</code>（V3.3 全裝備拆解展示，整合 21 項裝備二次拆解與零件標名、雙構型、戶外 PMREM 仿真渲染、Meshopt＋BVH、選擇性剖面切片、3D 浮動標註、台灣海峽 God's Eye 動態航行與雙雷達／螺旋槳／直升機起飛／自動巡禮）、<code>http://localhost:5173/kangding.html</code>（V1 9 部件對照組）、<code>http://localhost:5173/</code>（基礎測試 <code>test.glb</code>）。驗證指令：<code>docker compose exec lab npm run verify:all</code>。</p>
 
         <figure class="frame-fig">
           <img src="docker-3d-lab/workspace/kangding_v2_heli_flight.png" alt="康定級飛彈巡防艦 S-70C 反潛直升機垂直起飛懸停、雙雷達旋轉與方陣快砲擺動" loading="lazy">
@@ -614,8 +614,8 @@ docker compose up -d</pre>
         </figure>
 
         <figure class="frame-fig">
-          <img src="docker-3d-lab/workspace/kangding_v2_subexplode.png" alt="康定級飛彈巡防艦 V3.2 Mk 15 方陣快砲拆解內部與零件中文名稱" loading="lazy">
-          <figcaption><strong>康定級飛彈巡防艦 V3.2 拆解內部</strong>：Mk 15 方陣快砲拆成雷達罩、搜索天線、追蹤天線、六管機砲、彈鼓與砲座，零件旁以引線標出名稱。全艦共 21 項裝備可拆，內部構造為示意。</figcaption>
+          <img src="docker-3d-lab/workspace/kangding_v2_subexplode.png" alt="康定級飛彈巡防艦 V3.3 Mk 15 方陣快砲拆解內部與零件中文名稱" loading="lazy">
+          <figcaption><strong>康定級飛彈巡防艦 V3.3 拆解內部</strong>：Mk 15 方陣快砲拆成雷達罩、搜索天線、追蹤天線、六管機砲、彈鼓與砲座，零件旁以引線標出名稱。全艦共 21 項裝備可拆，內部構造為示意。</figcaption>
         </figure>
 
         <figure class="frame-fig">
@@ -640,7 +640,7 @@ docker compose up -d</pre>
 
         <figure class="frame-fig">
           <img src="docker-3d-lab/workspace/kangding_v2_exploded.png" alt="康定級飛彈巡防艦 25 部件分解圖（零重疊）" loading="lazy">
-          <figcaption><strong>康定級飛彈巡防艦分解態</strong>：25 個頂級節點（29 個展開單元）零重疊展開，揭示水下球型聲納、4 具 CODAD 柴油主機、雙軸五葉螺旋槳、Mk 32 三聯裝魚雷發射管與剛性充氣救生艇（RHIB）。</figcaption>
+          <figcaption><strong>康定級飛彈巡防艦分解態</strong>：25 個頂級節點（32 個展開單元）零重疊展開，揭示水下球型聲納、4 具 CODAD 柴油主機、雙軸五葉螺旋槳、Mk 32 三聯裝魚雷發射管與剛性充氣救生艇（RHIB）。</figcaption>
         </figure>
 
         <figure class="frame-fig">

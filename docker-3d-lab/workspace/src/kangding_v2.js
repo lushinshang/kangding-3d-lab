@@ -19,11 +19,12 @@ const CATEGORIES = {
 
 // 座標：+Z 艦艏、+Y 向上、+X 左舷。offset 為分解 100% 時的位移。
 // pair：左右成對部件，offset 為左舷位移，右舷自動鏡射 X。
-// subParts：{ 節點名: [中文名稱, 拆解位移] }；pair 部件的鍵只寫後綴，左右舷各自展開並鏡射 X。
+// groups：{ 組名: 位移 }，同一裝備分裝在艦上不同位置時各自展開；可與 pair 並用。
+// subParts：{ 節點名: [中文名稱, 拆解位移] }；pair 部件的鍵只寫後綴，左右舷各自展開並鏡射 X；groups 部件的鍵寫「組名_後綴」。
 const SYSTEMS = {
   Hull: {
     name: '匿蹤船殼', cat: 'structure', offset: [0, -1.55, 0],
-    text: '折角線以上向內傾斜，把雷達波折射到其他方向。水線下漆紅色防污漆，兩舷設有小艇與魚雷內藏式艙室，艦艏漆舷號 1202。',
+    text: '折角線以上向內傾斜，把雷達波折射到其他方向。水線下漆紅色防污漆，兩舷設有內藏式小艇艙，艦艏漆舷號 1202。',
   },
   SonarAndUnderhull: {
     name: '艦底附屬結構', cat: 'underwater_aviation', offset: [0, -2.35, 0],
@@ -95,66 +96,68 @@ const SYSTEMS = {
     text: '傾斜壁面與舷側連成一體，減少會反射雷達波的直角。深色舷窗帶是艦橋，兩翼瞭望台供靠泊與目視警戒。',
   },
   ForeMastAndRadars: {
-    name: '前桅桿與長程雷達', cat: 'sensors', offset: [0, 1.75, 0],
-    text: '前桅頂端的大型鏤空網面天線是 DRBV-26D 木星二型長程對空搜索雷達，桅桿中段為航海雷達。',
+    name: '前桅桿與長程雷達', cat: 'sensors', offset: [0, 1.75, 0.15],
+    text: '前桅頂端的大型鏤空網面天線是 DRBV-26D 木星二型長程對空搜索雷達，桅桿後側與排煙口連成一體。艦橋頂另有一座 20V90 導航雷達。',
     mlu: '戰鬥系統性能提升案（MLU）後，DRBV-26D 仍保留並裝回前桅。',
     subParts: {
       ForeMast_DRBV26D_Dish: ['木星二型天線', [0, 0.5, 0.35]],
-      ForeMastAndRadars_TopMast: ['頂桅與 ESM 天線', [0, 0.35, -0.6]],
-      ForeMastAndRadars_NavRadar: ['航海雷達', [0, 0, 0.5]],
+      ForeMastAndRadars_NavRadar: ['導航雷達', [0.25, 0.1, 0.4]],
       ForeMastAndRadars_Mast: ['桅桿', [0, -0.12, 0]],
     },
   },
   FireControlAndEO: {
-    name: '射控雷達與光電追蹤儀', cat: 'sensors', offset: [0, 2.55, 0.75],
-    text: '兩座 Thales Castor-2C 射控雷達搭配光電追蹤／指揮儀（原裝 Najir Mk 2），提供艦砲精準目標指引。',
-    mlu: '戰系性能提升後，光電系統升級為 Safran PASEO NS 光電追蹤系統。',
+    name: '射控雷達與光電射控儀', cat: 'sensors', groups: { Fore: [0, 2.55, 0.75], Aft: [0, 1.2, -0.5] },
+    text: '兩座 Thales Castor-2C 射控雷達前後各一：一座在前桅前方的艦橋頂，一座在後桅後側的下層平台。艦橋頂最前面是 Najir Mk 2 光電射控儀，只有一具。',
+    mlu: '戰系性能提升後，光電系統升級為 Safran PASEO NS 光電追蹤系統。後座射控雷達是否留在原位未查證，此處沿用原裝位置。',
     subParts: {
-      FireControlAndEO_CastorDishPort: ['左 Castor 天線', [0.12, 0.26, 0.12]],
-      FireControlAndEO_CastorBasePort: ['左 Castor 基座', [0.12, -0.05, 0.05]],
-      FireControlAndEO_EoTrackerPort: ['左光電追蹤儀', [0.32, 0.1, 0]],
-      FireControlAndEO_CastorDishStbd: ['右 Castor 天線', [-0.12, 0.26, 0.12]],
-      FireControlAndEO_CastorBaseStbd: ['右 Castor 基座', [-0.12, -0.05, 0.05]],
-      FireControlAndEO_EoTrackerStbd: ['右光電追蹤儀', [-0.32, 0.1, 0]],
+      Fore_CastorDish: ['前 Castor 天線', [0, 0.4, 0]],
+      Fore_CastorBase: ['前 Castor 基座', [0, -0.15, 0]],
+      Fore_EoTracker: ['光電射控儀', [0, 0.1, 0.4]],
+      Aft_CastorDish: ['後 Castor 天線', [0, 0.35, 0]],
+      Aft_CastorBase: ['後 Castor 基座', [0, -0.15, 0]],
     },
   },
   EWSysAndSatcom: {
-    name: '電子戰系統與衛星通訊罩', cat: 'sensors', pair: true, offset: [1.55, 2.35, -0.45],
-    text: '兩側白色球型罩內裝衛星通訊天線（Satcom），搭配 CS/SLQ-6 電子戰系統天線執行電偵與干擾。',
+    name: '電子戰系統與衛星通訊罩', cat: 'sensors', pair: true, offset: [1.55, 1.2, 0], groups: { Satcom: [0, 1.05, -0.25] },
+    text: 'CS/SLQ-6 電子戰系統裝在後桅：干擾天線在下段兩側平台，弧形偵測天線在頂部兩側。機庫頂的白色大圓罩內裝衛星通訊天線（Satcom），用途依外形判斷，未查證。',
     subParts: {
-      Radome: ['衛通球罩', [0, 0.24, 0]],
-      Pedestal: ['罩座', [0, -0.06, 0]],
-      Jammer: ['SLQ-6 干擾機箱', [0.14, -0.06, 0.1]],
-      EsmAntenna: ['偵測天線筒', [0.05, 0.2, 0.1]],
+      Jammer: ['SLQ-6 干擾天線', [0.1, -0.1, 0]],
+      EsmAntenna: ['弧形偵測天線', [0.1, 0.2, 0]],
+      Satcom_Radome: ['衛通球罩', [0, 0.3, 0]],
+      Satcom_Pedestal: ['罩座', [0, -0.08, 0]],
     },
   },
   AftMastAndSearchRadar: {
-    name: '後桅桿與中程搜索雷達', cat: 'sensors', variant: 'legacy', offset: [0, 1.95, 0.15],
-    text: '後桅頂端原裝 Triton-G 海神中程搜索雷達，負責中程對空與平面搜索，與前桅的長程雷達分工。',
+    name: '後桅桿與中程搜索雷達', cat: 'sensors', variant: 'legacy', offset: [0, 1.6, 0.15],
+    text: '後桅後側懸臂上原裝 Triton-G 海神中程搜索雷達，負責中程對空與平面搜索，與前桅的長程雷達分工。桅桿上段塗黑，是後段排煙口的位置。',
     mlu: '戰系性能提升後，此處改換 BAE Systems Type 997 Artisan 3D 雷達。',
     subParts: {
-      AftMast_TritonG_Dish: ['海神天線', [0, 0.38, 0]],
-      AftMastAndSearchRadar_SideAntennas: ['桅側天線', [0, 0.05, -0.5]],
+      AftMast_TritonG_Dish: ['海神天線', [0, 0.3, -0.45]],
+      AftMastAndSearchRadar_TopMast: ['頂桅', [0, 0.75, 0.35]],
+      AftMastAndSearchRadar_SideAntennas: ['桅側天線', [0, 0.05, 0.6]],
       AftMastAndSearchRadar_Mast: ['桅桿', [0, -0.1, 0]],
     },
   },
   AftMastArtisan: {
-    name: '後桅桿與 Artisan 3D 雷達', cat: 'sensors', variant: 'mlu', offset: [0, 1.95, 0.15],
+    name: '後桅桿與 Artisan 3D 雷達', cat: 'sensors', variant: 'mlu', offset: [0, 1.6, 0.15],
     text: '戰系性能提升後換裝 BAE Systems Type 997 Artisan 3D 多波束相位陣列雷達，強化抗干擾與多目標同時追蹤能力。',
-    mlu: '前桅 DRBV-26D 木星二型長程對空搜索雷達仍保留裝回前桅。',
+    mlu: '前桅 DRBV-26D 木星二型長程對空搜索雷達仍保留裝回前桅。頂桅與電戰天線沿用原裝位置，未查證。',
     subParts: {
-      AftMast_Artisan_Dish: ['Artisan 陣列', [0, 0.38, 0]],
-      AftMastArtisan_SideAntennas: ['桅側天線', [0, 0.05, -0.5]],
+      AftMast_Artisan_Dish: ['Artisan 陣列', [0, 0.3, -0.45]],
+      AftMastArtisan_TopMast: ['頂桅', [0, 0.75, 0.35]],
+      AftMastArtisan_SideAntennas: ['桅側天線', [0, 0.05, 0.6]],
       AftMastArtisan_Mast: ['桅桿', [0, -0.1, 0]],
     },
   },
   Funnel: {
-    name: '匿蹤煙囪', cat: 'structure', offset: [0, 1.55, -0.55],
-    text: '排出主機廢氣，外罩同樣採傾斜切面。側排氣口與散熱百葉協助降低排氣溫度，減少紅外線特徵。',
+    name: '桅桿一體式煙囪', cat: 'structure', groups: { Fore: [0, 1.5, -0.07], Aft: [0, 1.4, 0.65] },
+    text: '康定級沒有獨立煙囪。前段排煙口接在前桅後側，後段包在後桅上段，兩處都塗黑。排氣管走向為示意。',
     subParts: {
-      Funnel_Shell: ['外殼', [0, -0.1, 0]],
-      Funnel_Suppressor: ['紅外線抑制排氣口', [0, 0.3, 0]],
-      Funnel_Uptakes: ['排氣管', [0, 0.85, 0]],
+      Fore_Shell: ['前段外殼', [0, -0.15, 0]],
+      Fore_Suppressor: ['前段黑色排煙罩', [0, 0.25, 0]],
+      Fore_Uptakes: ['前段排氣管', [0, 0.9, 0]],
+      Aft_Shell: ['後段黑色排煙罩', [0, -0.1, 0]],
+      Aft_Uptakes: ['後段排氣管', [0, 0.35, 0]],
     },
   },
   MainGun76mm: {
@@ -228,7 +231,7 @@ const SYSTEMS = {
   },
   TorpedoTubes: {
     name: 'Mk 32 三聯裝魚雷發射管', cat: 'weapons', pair: true, offset: [0.8, -0.2, 0],
-    text: '屬攻潛魚雷系統，平時藏在兩舷魚雷艙門內，維持船殼匿蹤外形。使用時開啟艙門，向舷外發射反潛魚雷。',
+    text: '屬攻潛魚雷系統，露天裝在飛行甲板前端兩側、機庫旁的角落。使用時旋回向舷外，發射反潛魚雷。',
     subParts: {
       TubeTop: ['上方發射管', [0, 0.42, 0]],
       TubeOuter: ['外側發射管', [0.16, 0.24, 0]],
@@ -238,7 +241,7 @@ const SYSTEMS = {
   },
   DecoyLaunchers: {
     name: 'DAGAIE Mk 2 干擾火箭發射系統', cat: 'weapons', pair: true, offset: [1.65, 1.45, 0],
-    text: '位於艦橋後方兩側，斜置的矩形套筒箱成排裝在旋轉座上。遭飛彈鎖定時射出干擾絲與熱焰彈，誘開來襲飛彈。',
+    text: '位於上層結構兩側（前後位置未查證，此處為示意），斜置的矩形套筒箱成排裝在旋轉座上。遭飛彈鎖定時射出干擾絲與熱焰彈，誘開來襲飛彈。',
     subParts: {
       Boxes: ['發射箱組', [0.08, 0.24, 0]],
       Trunnion: ['耳軸支架', [0, 0.06, 0]],
@@ -315,13 +318,13 @@ const FOCUS_DIRS = {
   TowedArraySonar: [0.65, 0.15, -1],
   PropulsionAndRudders: PRESETS.propulsion.dir,
   // 低位的舷側部件需近乎俯視，另一舷才不會被上層結構擋住
-  TorpedoTubes: [0.2, 1, -0.3],
   RHIBBoats: [0.2, 1, -0.3],
 };
 // 拆解內部時的相機方向；未列者沿用上面的特寫方向
 const SUB_DIRS = {
   Bofors40mmGuns: [0.55, 0.4, 0.85], // 與砲管方向近乎垂直
-  FireControlAndEO: [0.08, 0.45, 1],
+  FireControlAndEO: [1, 0.35, 0.3],
+  Funnel: [1, 0.35, 0.3],
   PropulsionAndRudders: [0.8, 0.5, -0.8],
   SonarAndUnderhull: [0.95, 0.4, 0.5],
   RHIBBoats: [1, 0.55, -0.45],
@@ -443,13 +446,13 @@ const LABEL_TEXT = {
   HelicopterS70C: 'S-70C 直升機',
 };
 const LABEL_OFFSET = {
-  ForeMastAndRadars: [0, 0.22, 0.25],
+  ForeMastAndRadars: [0, 0.0, 0.55],
   FireControlAndEO: [0, 0.65, 0.45],
-  EWSysAndSatcom: [0, 0.55, 0.0],
+  EWSysAndSatcom: [0.35, -0.95, 0.35],
   DecoyLaunchers: [0.45, 0.35, 0.25],
   AntiShipMissiles: [0.45, -0.05, -0.45],
-  AftMastAndSearchRadar: [0, 0.42, 0.15],
-  AftMastArtisan: [0, 0.42, 0.15],
+  AftMastAndSearchRadar: [0, -1.05, -0.6],
+  AftMastArtisan: [0, -1.05, -0.6],
   CIWSPhalanx: [0, 0.72, -0.15],
   Bofors40mmGuns: [0.35, 0.26, 0.0],
   HelicopterS70C: [0, 0.52, -0.25],
@@ -2172,8 +2175,11 @@ function makeSubLabel(label) {
 
 /** 攤平 subParts：成對部件的後綴展開成左右舷兩組節點，右舷位移鏡射 X。 */
 function subPartsOf(code) {
-  const { pair, subParts } = SYSTEMS[code];
-  return Object.entries(subParts).flatMap(([key, [label, [x, y, z]]]) => (pair
+  const { pair, groups = {}, subParts } = SYSTEMS[code];
+  const groupOf = (key) => Object.keys(groups).find((g) => key.startsWith(`${g}_`));
+  return Object.entries(subParts).flatMap(([key, [label, [x, y, z]]]) => (groupOf(key)
+    ? [{ name: `${code}_${key}`, label, offset: [x, y, z], owner: `${code}_${groupOf(key)}` }]
+    : pair
     ? [['Port', 1], ['Stbd', -1]].map(([side, sgn]) => ({
       name: `${code}_${side}_${key}`, label, offset: [x * sgn, y, z], owner: `${code}_${side}`,
     }))
@@ -2225,13 +2231,17 @@ function setupModel(root) {
     systems.set(code, { root: node, materials: [...materials.values()] });
     node.visible = isVisibleInVariant(code);
 
-    const [x, y, z] = def.offset;
-    const targets = def.pair
-      ? [[root.getObjectByName(`${code}_Port`), [x, y, z]], [root.getObjectByName(`${code}_Stbd`), [-x, y, z]]]
+    const units = Object.entries(def.groups ?? {}); // [組名, 位移]
+    if (def.pair) {
+      const [x, y, z] = def.offset;
+      units.push(['Port', [x, y, z]], ['Stbd', [-x, y, z]]);
+    }
+    const targets = units.length
+      ? units.map(([group, offset]) => [root.getObjectByName(`${code}_${group}`), offset])
       : [[node, def.offset]];
     for (const [target, offset] of targets) {
       if (!target) {
-        console.error(`GLB 缺少左右成對節點：${code}`);
+        console.error(`GLB 缺少分組節點：${code}`);
         continue;
       }
       movers.push({
@@ -2269,7 +2279,8 @@ function setupModel(root) {
       }
     }
     if (LABEL_TEXT[code]) {
-      const target = def.pair ? root.getObjectByName(`${code}_Port`) : node;
+      const first = def.pair ? 'Port' : Object.keys(def.groups ?? {})[0]; // 標籤掛在第一組上
+      const target = first ? root.getObjectByName(`${code}_${first}`) : node;
       if (target) {
         const worldBox = new THREE.Box3().setFromObject(target);
         const center = worldBox.getCenter(new THREE.Vector3());

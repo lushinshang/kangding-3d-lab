@@ -6,8 +6,12 @@
 
 | 路徑 | 說明 |
 | --- | --- |
-| [`KANGDING_GUIDE.md`](./KANGDING_GUIDE.md) | **康定級飛彈巡防艦 V3.2 完整操作與技術說明文件**（按鈕、21 項裝備拆解表、架構圖、數據、截圖索引、排錯） |
+| [`KANGDING_GUIDE.md`](./KANGDING_GUIDE.md) | **康定級飛彈巡防艦 V3.3 完整操作與技術說明文件**（按鈕、21 項裝備拆解表、架構圖、數據、截圖索引、排錯） |
 | [`GLOSSARY.md`](./GLOSSARY.md) | **專案術語正規化對照表（SSOT）**，依國防部／軍聞社公開用語統一軍艦與技術名詞 |
+| [`POSITIONS.md`](./POSITIONS.md) | **裝備位置查證表**，附來源；V3.3 已依此修正 7 項位置 |
+| [`BUILD_LOG.md`](./BUILD_LOG.md) | **開發 session 紀錄**：agy、Claude Code 等 session 清冊、版本時間線、返工原因 |
+| [`BUILD_PROMPTS.md`](./BUILD_PROMPTS.md) | **從 0 到 V3.3 的建基規劃圖與 11 階段提示詞**（重建版，尚未從 0 實跑） |
+| [`AGENTS.md`](./AGENTS.md) | **AI 工具共用規則**：位置要查證、驗證通過才能說完成（`CLAUDE.md` 為其連結） |
 | [`3d-threejs-claude-notes.html`](./3d-threejs-claude-notes.html) | 影音精讀筆記（含 12 張原片關鍵截圖、三模型實測對照與可複製 Prompt） |
 | [`docker-3d-lab-guide.html`](./docker-3d-lab-guide.html) | **環境介紹與使用方式 HTML**（視覺化工作流、一鍵複製指令、實測截圖與排錯） |
 | [`docker-3d-lab/`](./docker-3d-lab/) | 可直接啟動的 Docker 3D 開發與自動截圖自檢環境 |
@@ -19,7 +23,7 @@
 
 **線上版（GitHub Pages，免安裝）**：
 
-- 康定級 V3.2 展示：<https://lushinshang.github.io/kangding-3d-lab/kangding_v2.html>
+- 康定級 V3.3 展示：<https://lushinshang.github.io/kangding-3d-lab/kangding_v2.html>
 - 康定級 V1（9 部件對照組）：<https://lushinshang.github.io/kangding-3d-lab/kangding.html>
 - 最小測試場景（`test.glb`）：<https://lushinshang.github.io/kangding-3d-lab/>
 - 環境介紹與使用方式：<https://lushinshang.github.io/kangding-3d-lab/guide.html>
@@ -30,9 +34,9 @@
 
 啟動容器後，Mac 本機瀏覽器可直接開啟**三個**獨立頁面：
 
-- **康定級飛彈巡防艦 V3.2 全裝備拆解展示（25 節點／21 項裝備可拆解／雙構型／台灣海峽 God's Eye／全套動畫）**：`http://localhost:5173/kangding_v2.html`
+- **康定級飛彈巡防艦 V3.3 全裝備拆解展示（25 節點／21 項裝備可拆解／雙構型／台灣海峽 God's Eye／全套動畫）**：`http://localhost:5173/kangding_v2.html`
   - 完整功能操作與技術細節請直接參閱 [`KANGDING_GUIDE.md`](./KANGDING_GUIDE.md)。
-  - **核心亮點**：**21 項裝備可再拆解內部並標出零件中文名稱**、原裝／戰系性能提升雙構型切換、戶外海空 PMREM＋`normalMap` 仿真渲染、Meshopt **`1.35 MB`**＋`three-mesh-bvh` 射線加速、選擇性縱／橫剖面切片、`CSS2DRenderer` 3D 浮動標註、**台灣海峽 God's Eye 動態航行**、**雙雷達／雙軸螺旋槳／76＆方陣快砲警戒擺動／S-70C 垂直起降盤旋／一鍵 6 分鏡自動巡禮**。
+  - **核心亮點**：**裝備位置依公開資料查證（[`POSITIONS.md`](./POSITIONS.md)）**、**21 項裝備可再拆解內部並標出零件中文名稱**、原裝／戰系性能提升雙構型切換、戶外海空 PMREM＋`normalMap` 仿真渲染、Meshopt **`1.35 MB`**＋`three-mesh-bvh` 射線加速、選擇性縱／橫剖面切片、`CSS2DRenderer` 3D 浮動標註、**台灣海峽 God's Eye 動態航行**、**雙雷達／雙軸螺旋槳／76＆方陣快砲警戒擺動／S-70C 垂直起降盤旋／一鍵 6 分鏡自動巡禮**。
   - 完整互動驗證：`docker compose exec lab npm run verify:kangding:v2`（**40/40 互動測試**，輸出 **15 張截圖與 21 張拆解圖**）
 - **康定級飛彈巡防艦 V1（9 部件對照組）**：`http://localhost:5173/kangding.html`
   - 由 Claude Code（Opus 5.6）以 Blender 4.3.2 headless 建立 9 個獨立命名子系統（`Hull`、`MainDeck`、`Superstructure`、`MastsAndRadar`、`Funnel`、`MainGun`、`MissileSystems`、`HangarAndHelideck`、`CIWS`），支援 0%–100% 分解滑桿、一鍵分解／復原、引導虛線、點擊部件繁中說明卡與 5 種視角預設。
@@ -108,8 +112,8 @@ flowchart TD
 ## 實測驗證紀錄
 
 - **基礎環境（`test.glb`）**：`INDEX_HTTP=200` / `GLB_HTTP=200`（`189,368 bytes`）、`CONSOLE_ERRORS: 0`、截圖 [`verify_screenshot.png`](./docker-3d-lab/workspace/verify_screenshot.png)
-- **康定級 V3.2（`kangding_v2.glb`）**：Meshopt **`1.35 MB`**（原 `6.88 MB`）、`KANGDING_V2_NODES(25/25)`、`EXPLODED_UNITS: 29`、`EXPLODED_OVERLAPS: 0`（雙構型皆為 0）、`INTERACTIONS(40/40)`、`TEARDOWN(21/21)`、`glbLoadMs: 41 ms`、`bvhEnabled: true`、`singlePickMs: 0.14 ms`、`DECOY_STBD_VISIBILITY_MESH: 1.00`、`CONSOLE_ERRORS: 0`、`NETWORK_ERRORS: 0`
+- **康定級 V3.3（`kangding_v2.glb`）**：Meshopt **`1.35 MB`**（原 `6.78 MB`）、`KANGDING_V2_NODES(25/25)`、`EXPLODED_UNITS: 32`、`EXPLODED_OVERLAPS: 0`（雙構型皆為 0）、`INTERACTIONS(40/40)`、`TEARDOWN(21/21)`、`POSITIONS(9/9)`、`glbLoadMs: 31 ms`、`bvhEnabled: true`、`singlePickMs: 0.18 ms`、`DECOY_STBD_VISIBILITY_MESH: 1.00`、`CONSOLE_ERRORS: 0`、`NETWORK_ERRORS: 0`
 - **底層渲染器**：`UNMASKED_RENDERER: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))`
-- **版面檢核**：`LAYOUT_STERN: covered=[]`、`STERN_WAKE_UNDER_CONTROLS: 0`、`LAYOUT_LANDSCAPE: covered=[], widthRatio 0.61`、直屏 3 種狀態皆 `covered=[]`
+- **版面檢核**：`LAYOUT_STERN: covered=[]`、`STERN_WAKE_UNDER_CONTROLS: 0`、`LAYOUT_LANDSCAPE: covered=[], widthRatio 0.59`、直屏 3 種狀態皆 `covered=[]`
 - **拆解圖（21 張）**：[`teardown/`](./docker-3d-lab/workspace/teardown/)
 - **截圖成果（15 張）**：[`assembled`](./docker-3d-lab/workspace/kangding_v2_assembled.png)、[`mlu`](./docker-3d-lab/workspace/kangding_v2_mlu.png)、[`exploded`](./docker-3d-lab/workspace/kangding_v2_exploded.png)、[`stern`](./docker-3d-lab/workspace/kangding_v2_stern.png)、[`landscape`](./docker-3d-lab/workspace/kangding_v2_landscape.png)、[`focus`](./docker-3d-lab/workspace/kangding_v2_focus.png)、[`subexplode`](./docker-3d-lab/workspace/kangding_v2_subexplode.png)、[`engines`](./docker-3d-lab/workspace/kangding_v2_engines.png)、[`detail`](./docker-3d-lab/workspace/kangding_v2_detail.png)、[`waterline`](./docker-3d-lab/workspace/kangding_v2_waterline.png)、[`cutaway`](./docker-3d-lab/workspace/kangding_v2_cutaway.png)、[`labels`](./docker-3d-lab/workspace/kangding_v2_labels.png)、[`strait`](./docker-3d-lab/workspace/kangding_v2_strait.png)、[`godseye`](./docker-3d-lab/workspace/kangding_v2_godseye.png)、[`heli_flight`](./docker-3d-lab/workspace/kangding_v2_heli_flight.png)

@@ -9,3 +9,9 @@
 docker-3d-lab/workspace/dist/
 docker-3d-lab/workspace/before/
 *.log
+
+# 本機驗證狀態
+docker-3d-lab/workspace/.verify_status
+
+# 含 session ID、原話與本機路徑的完整紀錄，不公開
+BUILD_LOG.private.md

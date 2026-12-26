@@ -1,12 +1,12 @@
-# 康定級飛彈巡防艦 V3.2｜完整操作與技術說明文件
+# 康定級飛彈巡防艦 V3.3｜完整操作與技術說明文件
 
-> **聲明**：本模型為外觀與內部配置示意，非精確 CAD 圖資；台灣海峽海岸線、海峽中線、澎湖群島點位、航跡與戰術 HUD 座標均為示意用途。海軍裝備與系統名稱以 [`GLOSSARY.md`](./GLOSSARY.md) 為準。
+> **聲明**：本模型為外觀與內部配置示意，非精確 CAD 圖資；台灣海峽海岸線、海峽中線、澎湖群島點位、航跡與戰術 HUD 座標均為示意用途。海軍裝備與系統名稱以 [`GLOSSARY.md`](./GLOSSARY.md) 為準，裝備位置與來源見 [`POSITIONS.md`](./POSITIONS.md)。
 
 ## 1. 快速開啟
 
 確認 Docker 容器正在執行後，在瀏覽器開啟：
 
-- **V3.2 全裝備拆解展示（最新主入口）**：`http://localhost:5173/kangding_v2.html`
+- **V3.3 全裝備拆解展示（最新主入口）**：`http://localhost:5173/kangding_v2.html`
 - **V1 基礎 9 部件對照組**：`http://localhost:5173/kangding.html`
 - **環境測試場景（`test.glb`）**：`http://localhost:5173/`
 
@@ -25,7 +25,7 @@ docker compose up -d
 
 | 按鈕 | 功能說明 |
 | --- | --- |
-| **剖面關／縱剖／橫剖** | 選擇性剖面切片：只裁切船殼、主甲板、艦橋、機庫與煙囪，**保留 4 具藍色 CODAD 柴油主機群與內部裝備完整露出**。啟用時會展開位置滑桿。 |
+| **剖面關／縱剖／橫剖** | 選擇性剖面切片：只裁切船殼、主甲板、艦橋、機庫與排煙段，**保留 4 具藍色 CODAD 柴油主機群與內部裝備完整露出**。啟用時會展開位置滑桿。 |
 | **顯示標籤／隱藏標籤** | 開關 `CSS2DRenderer` 3D 浮動標註（預設關閉）。開啟後隨雙構型、分類與分解同步，**點擊標籤可直接選取該裝備**，全部標籤零重疊。 |
 | **航行搖晃／停止搖晃** | 啟用微幅海浪姿態（Heave / Pitch / Roll）。僅在組合態且未聚焦時生效。 |
 | **海峽航行／退出航行** | 啟用 **台灣海峽 × God's Eye** 模式：顯示台灣本島／福建沿岸剪影、澎湖群島光環、深藍戰術海圖網格、琥珀色海峽中線虛線、發光航跡尾線、雷達擴散環與動態 HUD。 |
@@ -64,15 +64,15 @@ docker compose up -d
 | S-70C(M) 反潛直升機 | 5 | 主旋翼、尾旋翼、起落架、機身、左側艙門 |
 | CODAD 柴油主機群 | 11 | 1 號機細拆 7 件（曲軸箱、左／右汽缸列、排氣總管、增壓器、中間冷卻器、聯軸節），2–4 號主機整件，齒輪箱與傳動軸 |
 | 推進軸、螺旋槳與舵 | 6 | 左／右推進軸、螺旋槳、舵 |
-| 匿蹤煙囪 | 3 | 外殼、紅外線抑制排氣口、排氣管 |
+| 桅桿一體式煙囪 | 5 | 前段外殼、前段黑色排煙罩、前段排氣管、後段黑色排煙罩、後段排氣管 |
 | 艦底附屬結構 | 4 | 龍骨與艉鰭、舭龍骨、減搖鰭、軸支架 |
 | TSM-2633 艦艏球型聲納 | 4 | 透聲罩前段、內部陣列、罩體後段與安裝環、整流支座 |
 | 艦艉拖曳陣列聲納 | 5 | 捲盤與纜、支架底座、液壓馬達、排纜機構、艉門導流口 |
-| 前桅桿與長程雷達 | 4 | 木星二型天線、頂桅與 ESM 天線、航海雷達、桅桿 |
-| 後桅桿（原裝構型） | 3 | 海神天線、桅側天線、桅桿 |
-| 後桅桿（戰系性能提升） | 3 | Artisan 陣列、桅側天線、桅桿 |
-| 射控雷達與光電追蹤儀 | 6 | 左／右 Castor 天線、Castor 基座、光電追蹤儀 |
-| 電子戰系統與衛星通訊罩 | 4（每舷） | 衛通球罩、罩座、SLQ-6 干擾機箱、偵測天線筒 |
+| 前桅桿與長程雷達 | 3 | 木星二型天線、導航雷達、桅桿 |
+| 後桅桿（原裝構型） | 4 | 海神天線、頂桅、桅側天線、桅桿 |
+| 後桅桿（戰系性能提升） | 4 | Artisan 陣列、頂桅、桅側天線、桅桿 |
+| 射控雷達與光電射控儀 | 5 | 前／後 Castor 天線、前／後 Castor 基座、光電射控儀 |
+| 電子戰系統與衛星通訊罩 | 4（兩種天線為每舷各一） | SLQ-6 干擾天線、弧形偵測天線、衛通球罩、罩座 |
 | 剛性充氣救生艇（RHIB） | 5（每舷） | 艇身、充氣浮筒、駕駛台與座椅、舷外機、吊架 |
 
 > **安全邊界**：一旦進入 **全體分解、單獨展開、二次拆解或剖面切片**，系統會自動退出海峽航行／暫停裝備動畫並歸位至正位，確保點擊與解剖零穿模。
@@ -83,11 +83,11 @@ docker compose up -d
 
 ```mermaid
 flowchart TD
-    A["build_kangding_v2.py<br/>Blender 4.3.2 headless"] --> B["kangding_v2.raw.glb<br/>6.88 MB / 122,356 tris"]
+    A["build_kangding_v2.py<br/>Blender 4.3.2 headless"] --> B["kangding_v2.raw.glb<br/>6.78 MB / 120,716 tris"]
     B --> C["glTF-Transform + Meshopt<br/>npm run optimize:kangding:v2"]
-    C --> D["public/kangding_v2.glb<br/>1.35 MB（縮小 80.4%）"]
+    C --> D["public/kangding_v2.glb<br/>1.35 MB（縮小 80.1%）"]
     D --> E["src/kangding_v2.js<br/>Three.js 0.172.0 + MeshoptDecoder"]
-    E --> F["three-mesh-bvh<br/>射線加速 ~0.17 ms"]
+    E --> F["three-mesh-bvh<br/>射線加速 ~0.18 ms"]
     E --> G["表層仿真管線<br/>戶外 PMREM + normalMap + aRestPos 水線濕潤"]
     E --> H["互動層<br/>雙構型 / 剖面 / CSS2D 標註 / God's Eye / 全套動畫"]
     H --> I["verify_kangding_v2.mjs<br/>Playwright + SwiftShader（40 項互動 + 15 張截圖 + 21 張拆解圖）"]
@@ -95,18 +95,19 @@ flowchart TD
 
 ---
 
-## 4. 版本演進與實測數據（V3.2）
+## 4. 版本演進與實測數據（V3.3）
 
 | 指標 | 實測數值 |
 | --- | --- |
-| 頂級節點數 | **25 / 25**（29 個展開單元） |
+| 頂級節點數 | **25 / 25**（32 個展開單元） |
 | 可拆解裝備 | **21 / 21**（126 個子零件節點，成對裝備兩舷合計） |
 | 旋轉樞紐子節點 | **5 個新增**（`ForeMast_DRBV26D_Dish`、`AftMast_TritonG_Dish`、`AftMast_Artisan_Dish`、`Prop_Port`、`Prop_Stbd`） |
-| 模型體積 | 原始 `6.88 MB` → Meshopt **`1.35 MB`**（`122,356` 三角面） |
-| 載入／BVH 建置 | `glbLoadMs: 41 ms`、`bvhBuildMs: 41.6 ms`（310 / 358 mesh） |
-| 單次射線點擊 | `singlePickMs: 0.14 ms` |
+| 模型體積 | 原始 `6.78 MB` → Meshopt **`1.35 MB`**（`120,716` 三角面） |
+| 載入／BVH 建置 | `glbLoadMs: 31 ms`、`bvhBuildMs: 43.1 ms`（314 / 358 mesh） |
+| 單次射線點擊 | `singlePickMs: 0.18 ms` |
 | 真實互動驗證 | **`INTERACTIONS(40/40)` PASS** |
 | 逐項拆解驗證 | **`TEARDOWN(21/21)`**：桌面與直屏各跑一輪，每件都離開原位、標籤不重疊、收合後歸位 |
+| 裝備位置檢查 | **`POSITIONS(9/9)`**：7 項裝備、前後順序與頂桅，依 [`POSITIONS.md`](./POSITIONS.md) 第 1 節 |
 | 分解重疊數 | **`EXPLODED_OVERLAPS: 0`**（原裝與 MLU 雙構型皆 0） |
 | 錯誤數 | `CONSOLE_ERRORS: 0`、`NETWORK_ERRORS: 0` |
 | 版面檢核 | `STERN_WAKE_UNDER_CONTROLS: 0`，手機直屏 `390×844`／橫屏 `844×390` 零溢出 |
@@ -128,11 +129,18 @@ docker compose exec lab mkdir -p /workspace/before
 docker compose exec lab cp /workspace/public/kangding_v2.glb /workspace/before/kangding_v2.raw.glb
 docker compose exec lab npm run optimize:kangding:v2
 
-# 執行 V3.2 完整驗證（產出 15 張截圖與 21 張拆解圖，約 3 分鐘）
+# 執行 V3.3 完整驗證（產出 15 張截圖與 21 張拆解圖，約 3 分鐘）
 docker compose exec lab npm run verify:kangding:v2
 
-# 一鍵全量回歸（test.glb + V1 + V3.2）
+# 一鍵全量回歸（test.glb + V1 + V3.3）
 docker compose exec lab npm run verify:all
+
+# 只檢查裝備位置是否符合 POSITIONS.md
+docker compose exec lab node scripts/check_positions.mjs
+
+# 跑全量回歸並記下結果；--check 回報目前檔案是否已驗證通過
+./verify.sh
+./verify.sh --check
 ```
 
 ---
@@ -156,4 +164,4 @@ docker compose exec lab npm run verify:all
 - **重新開啟網頁突然看不到船或一片空白**：先檢查 Browser Console；若曾修改 `src/kangding_v2.js` 導致初始化例外，修正後重跑 `npm run verify:kangding:v2` 確認 `CONSOLE_ERRORS: 0`。
 - **為什麼本機 `docker-3d-lab/workspace/node_modules/` 是空的**：刻意使用 Docker named volume（`docker-3d-lab_node_modules_data`）隔離 Linux 與 macOS 套件。
 - **Blender log 出現 `Draco mesh compression is not available`**：可忽略。本專案已改用 `glTF-Transform`＋**Meshopt** 壓縮管線，解碼更快且不需 Draco。
-- **想看完整開發歷程與決策紀錄**：所有 **15 份** SDD 提案與任務清單均歸檔於 [`sdd/archive/`](./sdd/archive/)。
+- **想看完整開發歷程與決策紀錄**：所有 SDD 提案與任務清單均歸檔於 [`sdd/archive/`](./sdd/archive/)。
