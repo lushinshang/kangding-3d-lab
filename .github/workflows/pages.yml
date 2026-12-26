@@ -1,62 +1,32 @@
 name: Deploy to GitHub Pages
 
+# 內容已搬到 lushinshang/equipment-gallery；這裡只發布轉址頁與影片筆記
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - run: cp -r 3d-threejs-claude-notes.html images redirect/
+      - uses: actions/upload-pages-artifact@v3
         with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: docker-3d-lab/workspace/package-lock.json
-
-      - name: Install dependencies
-        working-directory: docker-3d-lab/workspace
-        # package-lock.json 產自 arm64 Docker 容器；x64 runner 需重新解析 optional dependencies（如 @rollup/rollup-linux-x64-gnu）
-        run: rm -f package-lock.json && npm install --no-audit --no-fund
-
-      - name: Build 3D site with relative paths
-        working-directory: docker-3d-lab/workspace
-        run: npx vite build --base=./
-
-      - name: Copy guide HTML and screenshots
-        run: |
-          # Pages 不會渲染 .md，發佈時把相對的 .md 連結改指向 GitHub（原始檔維持相對路徑供本機瀏覽）
-          sed -E "s#href=\"([^\":]+\.md)\"#href=\"https://github.com/${GITHUB_REPOSITORY}/blob/main/\1\"#g" docker-3d-lab-guide.html > docker-3d-lab/workspace/dist/guide.html
-          cp 3d-threejs-claude-notes.html docker-3d-lab/workspace/dist/
-          cp -r images docker-3d-lab/workspace/dist/images
-          mkdir -p docker-3d-lab/workspace/dist/docker-3d-lab/workspace
-          cp docker-3d-lab/workspace/*.png docker-3d-lab/workspace/dist/docker-3d-lab/workspace/
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docker-3d-lab/workspace/dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
+          path: redirect
+      - id: deployment
         uses: actions/deploy-pages@v4

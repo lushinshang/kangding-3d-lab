@@ -1,5 +1,7 @@
 # 1151225_try3D｜全 AI 協作 3D 實驗室
 
+> **已搬家**：康定級 3D 展示搬到 [lushinshang/equipment-gallery](https://github.com/lushinshang/equipment-gallery/tree/main/kangding)，之後只更新那裡。這個 repo 保留影片筆記、規格紀錄與修改歷史，舊網址會自動轉到新頁面。
+
 這個資料夾記錄了從觀看 YouTube 影片《Claude Opus 5.6＋three.js：不用 Blender 就能做 3D？實測＋用法全拆解》，到實際建置並驗證 **原生 arm64 Docker 3D 環境（Node.js 22 + Blender 4.3.2 headless + three.js + Vite + Playwright SwiftShader）** 的完整過程與成果。
 
 ## 目錄索引
