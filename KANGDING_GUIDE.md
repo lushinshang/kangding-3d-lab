@@ -156,4 +156,4 @@ docker compose exec lab npm run verify:all
 - **重新開啟網頁突然看不到船或一片空白**：先檢查 Browser Console；若曾修改 `src/kangding_v2.js` 導致初始化例外，修正後重跑 `npm run verify:kangding:v2` 確認 `CONSOLE_ERRORS: 0`。
 - **為什麼本機 `docker-3d-lab/workspace/node_modules/` 是空的**：刻意使用 Docker named volume（`docker-3d-lab_node_modules_data`）隔離 Linux 與 macOS 套件。
 - **Blender log 出現 `Draco mesh compression is not available`**：可忽略。本專案已改用 `glTF-Transform`＋**Meshopt** 壓縮管線，解碼更快且不需 Draco。
-- **想看完整開發歷程與決策紀錄**：所有 **14 份** SDD 提案與任務清單均歸檔於 [`sdd/archive/`](./sdd/archive/)。
+- **想看完整開發歷程與決策紀錄**：所有 **15 份** SDD 提案與任務清單均歸檔於 [`sdd/archive/`](./sdd/archive/)。
