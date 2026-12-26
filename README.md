@@ -27,6 +27,7 @@
 - 康定級 V1（9 部件對照組）：<https://lushinshang.github.io/kangding-3d-lab/kangding.html>
 - 最小測試場景（`test.glb`）：<https://lushinshang.github.io/kangding-3d-lab/>
 - 環境介紹與使用方式：<https://lushinshang.github.io/kangding-3d-lab/guide.html>
+- 裝備分解圖首頁（康定級與其他裝備，另一個 repo）：<https://lushinshang.github.io/equipment-gallery/>
 
 推送到 `main` 後由 GitHub Actions 自動部署。
 

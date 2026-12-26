@@ -4,7 +4,9 @@
 
 ## 1. 快速開啟
 
-確認 Docker 容器正在執行後，在瀏覽器開啟：
+線上版（免安裝）：<https://lushinshang.github.io/kangding-3d-lab/kangding_v2.html>，也可以從[裝備分解圖首頁](https://lushinshang.github.io/equipment-gallery/)進入。
+
+本機版：確認 Docker 容器正在執行後，在瀏覽器開啟：
 
 - **V3.3 全裝備拆解展示（最新主入口）**：`http://localhost:5173/kangding_v2.html`
 - **V1 基礎 9 部件對照組**：`http://localhost:5173/kangding.html`

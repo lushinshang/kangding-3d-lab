@@ -591,6 +591,7 @@ docker compose up -d</pre>
           <p><strong>VERIFY_STATUS: PASS（康定級 V3.3）</strong> — <code>KANGDING_V2_NODES(25/25)</code>、<code>INTERACTIONS(40/40)</code>、<code>TEARDOWN(21/21)</code>、<code>EXPLODED_OVERLAPS: 0</code>（雙構型）、Meshopt <strong>1.35 MB</strong>（原 6.78 MB，縮小 80.1%）、<code>three-mesh-bvh</code> 單次射線查詢 <strong>0.18 ms</strong>、<code>CONSOLE_ERRORS: 0</code>、<code>NETWORK_ERRORS: 0</code>。</p>
         </div>
 
+        <p>線上版免安裝：<a href="https://lushinshang.github.io/kangding-3d-lab/kangding_v2.html">康定級 V3.3 展示</a>，也可以從<a href="https://lushinshang.github.io/equipment-gallery/">裝備分解圖首頁</a>進入（收錄康定級與其他裝備）。</p>
         <p>目前容器內可直接開啟三個獨立頁面：<code>http://localhost:5173/kangding_v2.html</code>（V3.3 全裝備拆解展示，整合 21 項裝備二次拆解與零件標名、雙構型、戶外 PMREM 仿真渲染、Meshopt＋BVH、選擇性剖面切片、3D 浮動標註、台灣海峽 God's Eye 動態航行與雙雷達／螺旋槳／直升機起飛／自動巡禮）、<code>http://localhost:5173/kangding.html</code>（V1 9 部件對照組）、<code>http://localhost:5173/</code>（基礎測試 <code>test.glb</code>）。驗證指令：<code>docker compose exec lab npm run verify:all</code>。</p>
 
         <figure class="frame-fig">
