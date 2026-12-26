@@ -57,7 +57,7 @@
 ## 快速開始
 
 ```bash
-cd /Users/lanss/projects/2_Practice/tools/1151225_try3D/docker-3d-lab
+cd docker-3d-lab  # 從 repo 根目錄執行
 
 # 1. 啟動容器與 Vite 開發伺服器
 docker compose up -d

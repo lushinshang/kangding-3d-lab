@@ -13,7 +13,7 @@
 若尚未啟動容器：
 
 ```bash
-cd /Users/lanss/projects/2_Practice/tools/1151225_try3D/docker-3d-lab
+cd docker-3d-lab  # 從 repo 根目錄執行
 docker compose up -d
 ```
 
@@ -117,7 +117,7 @@ flowchart TD
 ## 5. 常用指令
 
 ```bash
-cd /Users/lanss/projects/2_Practice/tools/1151225_try3D/docker-3d-lab
+cd docker-3d-lab  # 從 repo 根目錄執行
 
 # 啟動 / 停止容器
 docker compose up -d
