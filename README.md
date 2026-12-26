@@ -17,7 +17,7 @@
 | [`docker-3d-lab/`](./docker-3d-lab/) | 可直接啟動的 Docker 3D 開發與自動截圖自檢環境 |
 | [`images/`](./images/) | 供影音精讀筆記使用的 12 張關鍵畫面截圖 |
 | [`sdd/archive/`](./sdd/archive/) | 已歸檔的 16 份 SDD 紀錄：`docker-3d-lab`、`kangding-frigate-3d`、`kangding-v2-realism`、`kangding-v2-1-fixes`、`kangding-v2-2-focus-explode`、`kangding-v2-3-deep-equipment`、`kangding-v2-4-mlu-toggle`、`kangding-v2-5-surface-realism`、`kangding-v2-6-perf-bvh`、`kangding-v2-7-cutaway-labels`、`kangding-v2-8-sea-motion`、`kangding-v2-9-hygiene-docs`、`kangding-v3-0-strait-godseye`、`kangding-v3-1-animations`、`kangding-v3-2-full-teardown`、`kangding-v3-3-verified-positions` |
-| `*.mp4` / `*.zh-TW.srt` | 原影片（1080p H.264 + AAC，軟嵌入繁中字幕）與外掛字幕檔 |
+| `*.zh-TW.srt` | 原影片的繁中字幕檔（影片檔不在 repo 內） |
 
 ## 3D 展示入口
 
